@@ -47,7 +47,7 @@ const catalog = episodeCatalogData as EpisodeCatalog;
 const course = coffeeLabCourseData as CoffeeLabCourse;
 const levelManager = LevelManager.getInstance();
 const gameManager = GameManager.getInstance();
-const AUTHOR_URL = 'https://haitaowu12.github.io/tony-wu-home/';
+const AUTHOR_URL = 'https://tony-wu-home.web.app/';
 type ChapterEntry = ReturnType<typeof gameManager.getAvailableChapters>[number];
 
 const metricLabels: Record<MetricKey, string> = {
