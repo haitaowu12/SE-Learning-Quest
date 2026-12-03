@@ -219,21 +219,21 @@ function Onboarding({ save, onBegin, onSettings }: { save: Save; onBegin: (name:
 function WorldArt({ lit = 0 }: { lit?: number }) {
   const points = [[155, 230], [370, 130], [625, 195], [185, 425], [440, 355], [665, 450]];
   return <svg viewBox="0 0 820 570" className="rpg-world-art" aria-hidden="true">
-    <defs><linearGradient id="aster-sky" x2="0" y2="1"><stop stopColor="#122d32" /><stop offset="1" stopColor="#213d3d" /></linearGradient><linearGradient id="aster-rock" x2=".4" y2="1"><stop stopColor="#567b6c" /><stop offset="1" stopColor="#182f35" /></linearGradient><radialGradient id="aster-glow"><stop stopColor="#eed391" stopOpacity=".6" /><stop offset="1" stopColor="#e6c68a" stopOpacity="0" /></radialGradient></defs>
+    <defs><linearGradient id="aster-sky" x2="0" y2="1"><stop stopColor="#21293e" /><stop offset="1" stopColor="#2e3755" /></linearGradient><linearGradient id="aster-rock" x2=".4" y2="1"><stop stopColor="#677394" /><stop offset="1" stopColor="#232b42" /></linearGradient><radialGradient id="aster-glow"><stop stopColor="#eed391" stopOpacity=".6" /><stop offset="1" stopColor="#e6c68a" stopOpacity="0" /></radialGradient></defs>
     <rect width="820" height="570" fill="url(#aster-sky)" />
-    {Array.from({ length: 58 }, (_, i) => <circle key={i} cx={(i * 137 + 31) % 820} cy={(i * 83 + 29) % 570} r={i % 3 === 0 ? 1.5 : .75} fill="#bed4c6" opacity={.15 + (i % 4) * .12} />)}
-    <circle cx="704" cy="84" r="35" fill="#e4d5aa" opacity=".18" /><circle cx="718" cy="73" r="30" fill="#173237" />
-    <g className="rpg-clouds" fill="none" stroke="#9cbbad" strokeWidth="1" opacity=".13"><path d="M-40 306 Q130 235 310 308 T860 280M-60 327 Q130 256 310 329 T880 301M-40 90 Q170 170 360 94 T900 130M-40 520 Q130 460 360 520 T900 490" /></g>
+    {Array.from({ length: 58 }, (_, i) => <circle key={i} cx={(i * 137 + 31) % 820} cy={(i * 83 + 29) % 570} r={i % 3 === 0 ? 1.5 : .75} fill="#cccedd" opacity={.15 + (i % 4) * .12} />)}
+    <circle cx="704" cy="84" r="35" fill="#e4d5aa" opacity=".18" /><circle cx="718" cy="73" r="30" fill="#252d45" />
+    <g className="rpg-clouds" fill="none" stroke="#b0b3c9" strokeWidth="1" opacity=".13"><path d="M-40 306 Q130 235 310 308 T860 280M-60 327 Q130 256 310 329 T880 301M-40 90 Q170 170 360 94 T900 130M-40 520 Q130 460 360 520 T900 490" /></g>
     <path d="M155 230 Q260 65 370 130 T625 195 Q755 365 440 355 T185 425 Q405 550 665 450" fill="none" stroke="#b5a879" strokeWidth="2" strokeDasharray="4 10" opacity=".45" />
     {points.map(([x, y], i) => <g key={i} transform={`translate(${x} ${y})`} className="rpg-island">
-      <ellipse cy="62" rx="90" ry="14" fill="#0c222a" opacity=".2" /><path d="M-84 -2 L-61 33 L-15 66 L28 47 L82 -3Z" fill="url(#aster-rock)" /><path d="M-65 8 L-28 36 L-15 66 L-13 20M28 8 L28 47L53 16" fill="none" stroke="#9cad85" opacity=".22" />
-      <ellipse rx="84" ry="26" fill={i < lit ? '#6b8f75' : '#486f64'} /><ellipse cy="-3" rx="70" ry="19" fill={i < lit ? '#849b77' : '#5b8070'} />
-      <path d="M-50 -9L-44 -39L-37 -9 M44 -5L51 -31L59 -5" fill="#214f4b" /><rect x="-22" y="-60" width="39" height="61" rx="3" fill="#8c9880" /><path d="M-31 -57 L-3 -85 L25 -57Z" fill="#3b6660" /><path d="M-17 -36 H13M-17 -24H13M-17 -12H13" stroke="#465f57" strokeWidth="2" />
-      <rect x="-8" y="-53" width="11" height="18" rx="2" fill={i < lit ? '#f5d68b' : '#263f40'} />{i < lit && <circle cx="-3" cy="-44" r="48" fill="url(#aster-glow)" />}
+      <ellipse cy="62" rx="90" ry="14" fill="#0c222a" opacity=".2" /><path d="M-84 -2 L-61 33 L-15 66 L28 47 L82 -3Z" fill="url(#aster-rock)" /><path d="M-65 8 L-28 36 L-15 66 L-13 20M28 8 L28 47L53 16" fill="none" stroke="#9fa7be" opacity=".22" />
+      <ellipse rx="84" ry="26" fill={i < lit ? '#7e869f' : '#5a678b'} /><ellipse cy="-3" rx="70" ry="19" fill={i < lit ? '#8c94ab' : '#6d7897'} />
+      <path d="M-50 -9L-44 -39L-37 -9 M44 -5L51 -31L59 -5" fill="#3a466c" /><rect x="-22" y="-60" width="39" height="61" rx="3" fill="#8f94a4" /><path d="M-31 -57 L-3 -85 L25 -57Z" fill="#4f5d88" /><path d="M-17 -36 H13M-17 -24H13M-17 -12H13" stroke="#52596f" strokeWidth="2" />
+      <rect x="-8" y="-53" width="11" height="18" rx="2" fill={i < lit ? '#f5d68b' : '#323a54'} />{i < lit && <circle cx="-3" cy="-44" r="48" fill="url(#aster-glow)" />}
       <path d="M-3 -85V-107L19 -99L-3 -93" fill="#c5a874" stroke="#c5a874" /><path d="M-54 4Q-6 19 51 6" fill="none" stroke="#d1c79b" strokeWidth="3" opacity=".5" />
       {i === 4 && <g fill="#a3b98c"><circle cx="-41" cy="-23" r="12" /><circle cx="39" cy="-19" r="9" /></g>}
     </g>)}
-    <g transform="translate(352 451) rotate(-12)"><path d="M-26 0Q0 31 34 0Z" fill="#b69a70" /><path d="M1 -44V5M1 -41L27 -7H1Z" fill="#ded9b4" stroke="#ded9b4" /><path d="M-13 20H21" stroke="#8ba69c" opacity=".5" /></g>
+    <g transform="translate(352 451) rotate(-12)"><path d="M-26 0Q0 31 34 0Z" fill="#b69a70" /><path d="M1 -44V5M1 -41L27 -7H1Z" fill="#ded9b4" stroke="#ded9b4" /><path d="M-13 20H21" stroke="#9aa0b2" opacity=".5" /></g>
   </svg>;
 }
 function WorldMap({ active, state, onSelect }: { active: number; state: Derived; onSelect: (id: number) => void }) {

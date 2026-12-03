@@ -1,4 +1,6 @@
-# SE Learning Quest Motion Design
+# Coffee and Rail episode trailer
+
+This brief applies to the original episode trailer. Breakwater uses a storm-blue sea, salt-white hulls, vermilion rescue equipment and amber light. Its motion follows steering, tides, radio reach and the ferry’s response.
 
 ## Style Prompt
 
@@ -6,11 +8,11 @@ Polished professional learning simulator with clean systems diagrams, coffee-ser
 
 ## Colors
 
-- `#f7f8f4` page canvas
-- `#17211c` primary text and diagram ink
-- `#183d31` deep systems green
+- `#f7f5f1` page canvas
+- `#292938` primary text and diagram ink
+- `#293750` midnight navy
 - `#b8642a` coffee amber accent
-- `#377b83` proof blue accent
+- `#496491` proof blue accent
 - `#e8b55a` measured-highlight accent
 
 ## Typography

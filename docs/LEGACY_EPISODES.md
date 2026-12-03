@@ -1,6 +1,6 @@
 # Coffee Lab and Rail Quest
 
-These two earlier episodes remain available through **Other episodes** in Asterfall, or the `#episodes` URL fragment. Asterfall is now the default experience. See the root README for current development, testing and deployment instructions.
+These two earlier episodes remain available through **Other episodes** in Asterfall, or the `#episodes` URL fragment. The Breakwater title screen also links to both episodes. See the root README for current development, testing and deployment instructions.
 
 SE Learning Quest is a public systems engineering learning platform. It teaches practical SE thinking through interactive, scenario-based episodes instead of abstract process lectures.
 

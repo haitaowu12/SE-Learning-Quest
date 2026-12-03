@@ -8,11 +8,13 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build",
+    "leadership": "node leadership/server/index.mjs",
+    "build": "tsc && vite build && node scripts/build-signal-floor.mjs",
     "preview": "vite preview",
-    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "test": "node --experimental-strip-types --test tests/*.test.ts leadership/test/*.test.mjs",
     "check": "tsc --noEmit",
     "test:e2e": "playwright test",
+    "test:leadership:e2e": "playwright test --config leadership/playwright.config.ts",
     "preview:pages": "node scripts/serve-production.mjs",
     "curriculum": "node --experimental-strip-types scripts/curriculum-report.ts"
   },
@@ -21,12 +23,14 @@
     "@playwright/test": "1.63.0",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
+    "@types/three": "^0.187.0",
     "typescript": "~6.0.2",
     "vite": "^8.0.9"
   },
   "dependencies": {
     "phaser": "4.0.0",
     "react": "^19.2.6",
-    "react-dom": "^19.2.6"
+    "react-dom": "^19.2.6",
+    "three": "^0.187.0"
   }
 }

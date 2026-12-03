@@ -1,6 +1,6 @@
 # Asterfall — complete illustrated campaign
 
-The illustrated story contains **seven chapters and 25 scenes**, beginning at `#adventure`. The first three chapters retain their routes and separate saves. **Sail to Stormglass** in the archive opens the four-chapter continuation at `#adventure/voyage`. Classic remains a separate 24-quest campaign and the default entry.
+The illustrated story contains **seven chapters and 25 scenes**, beginning at `#adventure`. The first three chapters retain their routes and separate saves. **Sail to Stormglass** in the archive opens the four-chapter continuation at `#adventure/voyage`. Classic remains a separate 24-quest campaign at `#classic`.
 
 ## Journey and activities
 

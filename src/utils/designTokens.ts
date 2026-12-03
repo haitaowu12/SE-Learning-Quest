@@ -1,10 +1,10 @@
 export const COLORS = {
-  bg: 0xf7f8f4,
-  bgAlt: 0xeef3ec,
-  panelBg: 0x183d31,
-  panelBgAlt: 0x102920,
-  cardBg: 0x214d3f,
-  cardBgHover: 0x2f6f56,
+  bg: 0xf7f5f1,
+  bgAlt: 0xeeedf2,
+  panelBg: 0x293750,
+  panelBgAlt: 0x202941,
+  cardBg: 0x34405b,
+  cardBgHover: 0x455d82,
 
   primary: 0xb8642a,
   primaryDim: 0x96501f,
@@ -21,18 +21,18 @@ export const COLORS = {
   goldDim: 0xb8642a,
   accent: 0xb8642a,
 
-  text: 0x17211c,
-  textBright: 0x17211c,
+  text: 0x292938,
+  textBright: 0x292938,
   textOnPanel: 0xFFFFFF,
   textOnPanelMuted: 0xc9d8cf,
   textSecondary: 0x33443b,
   textMuted: 0x627069,
   textDim: 0x4d5c54,
 
-  border: 0x17211c,
+  border: 0x292938,
   borderLight: 0x627069,
   borderHover: 0x96501f,
-  shadow: 0x17211c,
+  shadow: 0x292938,
 };
 
 export const SPACING = {

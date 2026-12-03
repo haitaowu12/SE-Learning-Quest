@@ -1,0 +1,6 @@
+project_id = "signal-floor"
+
+[functions.signal-floor]
+# Public room creation and joining; all seat-specific operations authenticate inside the function.
+verify_jwt = false
+entrypoint = "../leadership/server/edge.mjs"

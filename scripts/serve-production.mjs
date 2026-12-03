@@ -12,7 +12,7 @@ const server = createServer(async (request, response) => {
     const pathname = decodeURIComponent(new URL(request.url ?? '/', 'http://localhost').pathname);
     const prefix = prefixes.find((candidate) => pathname.startsWith(candidate));
     if (!prefix) { response.writeHead(404); response.end(); return; }
-    const relative = pathname.slice(prefix.length) || 'index.html';
+    const relative = pathname.slice(prefix.length) + (pathname.endsWith('/') ? 'index.html' : '');
     const file = resolve(root, relative);
     if (!file.startsWith(root + sep) || !(await stat(file)).isFile()) throw new Error('Not found');
     response.writeHead(200, { 'Content-Type': types[extname(file)] ?? 'application/octet-stream', 'Cache-Control': 'no-store' });

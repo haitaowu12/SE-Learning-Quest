@@ -4,7 +4,7 @@ Firebase Hosting is the primary destination for future releases. Use the checked
 
 ## Requirements
 
-The deployable artifact is `dist/`. It contains static HTML, JavaScript, CSS and local assets. There are no server functions, secrets, API keys, remote databases, external fonts or runtime package downloads. Reference links require internet only when a player elects to visit them.
+Firebase Hosting serves the contents of `dist/`. Breakwater, Asterfall and the earlier episodes run entirely in the browser. Signal Floor loads at `/signal-floor/` and uses its public room service for multiplayer. The [Signal Floor host guide](../leadership/README.md) covers the function, room storage and local server.
 
 The tested toolchain baseline is Node 22.18 and the committed npm lockfile. `npm ci` is the supported reproducible installation command. A browser must support JavaScript modules, modern DOM APIs and (for automatic persistence) local storage. Export remains available when storage is restricted.
 

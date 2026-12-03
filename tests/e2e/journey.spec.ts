@@ -7,7 +7,7 @@ import { beginQuest, choose, completeQuest, derive, newSave, nextDecision, submi
 import { parseSave } from '../../src/rpg/persistence.ts';
 import type { Puzzle, Quest, Quality, Save } from '../../src/rpg/types.ts';
 
-const projectPath = '/SE-Learning-Quest/';
+const projectPath = '/SE-Learning-Quest/#classic';
 const key = 'se_learning_quest_asterfall_v1:/SE-Learning-Quest';
 const rank: Quality[] = ['strong', 'mixed', 'weak'];
 
@@ -279,11 +279,11 @@ test('storage errors preserve originals, stale tabs cannot overwrite, and deploy
   await other.locator(`[data-choice="${decision.options[0].id}"]`).click();
   expect(await stored(page)).toEqual(storedBefore);
   await other.close();
-  await page.goto('/renamed-project/');
+  await page.goto('/renamed-project/#classic');
   await expect(page.getByRole('button', { name: 'Begin the journey' })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('heading', { name: /The world is/ })).toBeVisible();
-  await page.goto('/');
+  await page.goto('/#classic');
   await expect(page.getByRole('button', { name: 'Begin the journey' })).toBeVisible();
 });
 

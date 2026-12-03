@@ -4,7 +4,7 @@ This is the replacement direction after the owner found Signal Lab confusing and
 
 ## Play
 
-Open the site's `#adventure` route. Locally, run `npm run build` and `npm run preview:pages`, then open `http://127.0.0.1:4173/SE-Learning-Quest/#adventure`. The default route and `#classic` still open Classic; `#episodes` opens Coffee Lab and Harbour Line.
+Open the site's `#adventure` route. Locally, run `npm run build` and `npm run preview:pages`, then open `http://127.0.0.1:4173/SE-Learning-Quest/#adventure`. `#classic` opens Classic; `#episodes` opens Coffee Lab and Harbour Line.
 
 This document describes the completed opening chapter. Its **Take Mara’s ferry** action continues into [The Missing Address](BRASS_QUARTER.md) at `#adventure/council`, followed by [The Green Tally](DISPATCH_ARCHIVE.md) at `#adventure/archive`. The archive now continues through four further chapters to complete the [seven-chapter illustrated campaign](ILLUSTRATED_CAMPAIGN.md). This is an alternative telling of the story, with its own activities and evidence, rather than a one-to-one conversion of all 24 Classic quests. Classic keeps its separate progression and saves.
 

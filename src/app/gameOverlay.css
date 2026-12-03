@@ -4,12 +4,12 @@
 }
 
 .quest-app {
-  --quest-bg: #f7f8f4;
-  --quest-panel: #fcfdf8;
-  --quest-ink: #17211c;
-  --quest-muted: #596860;
+  --quest-bg: #f7f5f1;
+  --quest-panel: #fffdfa;
+  --quest-ink: #292938;
+  --quest-muted: #5f6174;
   --quest-line: rgba(23, 33, 28, 0.16);
-  --quest-strong: #183d31;
+  --quest-strong: #293750;
   --quest-steel: #2b536c;
   --quest-steel-soft: #e6eff3;
   --quest-copper: #b8642a;
@@ -323,7 +323,7 @@
 }
 
 .progress-track {
-  background: #dce5df;
+  background: #e1e2e9;
   border-radius: 99px;
   height: 8px;
   overflow: hidden;
@@ -384,7 +384,7 @@
   aspect-ratio: 1;
   background:
     radial-gradient(circle at center, var(--quest-panel) 58%, transparent 59%),
-    conic-gradient(var(--quest-copper) var(--progress), #d8e2dc 0);
+    conic-gradient(var(--quest-copper) var(--progress), #dedfe7 0);
   border-radius: 50%;
   display: flex;
   flex-direction: column;
@@ -439,7 +439,7 @@
 }
 
 .station-button.complete span {
-  background: #dff0e5;
+  background: #eaebf4;
   color: var(--quest-green);
 }
 
@@ -481,7 +481,7 @@
 }
 
 .concept-callout {
-  background: #edf6f7;
+  background: #f3f4f9;
   border-color: rgba(39, 107, 150, 0.24);
 }
 
@@ -550,7 +550,7 @@
 }
 
 .artifact-template {
-  background: #f7faf8;
+  background: #f9f9fb;
 }
 
 .template-field-grid {
@@ -560,7 +560,7 @@
 }
 
 .bridge-panel {
-  background: #e8f4ed;
+  background: #f0f1f7;
   border-color: rgba(47, 122, 84, 0.3);
 }
 
@@ -638,7 +638,7 @@
 .artifact-capture textarea,
 .practice-card input,
 .practice-card select {
-  background: #fbfcf7;
+  background: #fbfbfd;
   border: 1px solid var(--quest-line);
   border-radius: 7px;
   color: var(--quest-ink);
@@ -681,7 +681,7 @@
 }
 
 .micro-check {
-  background: #f0f4f1;
+  background: #f2f3f6;
   border: 1px solid rgba(43, 83, 108, 0.16);
   border-radius: 8px;
   padding: 1rem;
@@ -703,7 +703,7 @@
 
 .sticky-action-bar {
   align-items: center;
-  background: #17211c;
+  background: #292938;
   border-radius: 8px;
   bottom: 1rem;
   color: #fff;
@@ -856,7 +856,7 @@
 }
 
 .cheatsheet-entry {
-  background: #f8faf6;
+  background: #f9f9fc;
   border: 1px solid var(--quest-line);
   border-radius: 8px;
   display: grid;
@@ -1000,7 +1000,7 @@
 }
 
 .process-summary div {
-  background: #f8faf6;
+  background: #f9f9fc;
   border: 1px solid var(--quest-line);
   border-radius: 8px;
   padding: 0.75rem;
@@ -1045,7 +1045,7 @@
 
 .rail-hero,
 .debrief-hero {
-  background: #14251f;
+  background: #1b2133;
   border-radius: 8px;
   box-shadow: var(--quest-shadow);
   color: #fff;
@@ -1242,7 +1242,7 @@
 }
 
 .project-progress-track {
-  background: #e7ede8;
+  background: #ebebf0;
   border-radius: 999px;
   height: 12px;
   margin-top: 0.65rem;
@@ -1261,7 +1261,7 @@
 }
 
 .rail-vee-panel {
-  background: #12251f;
+  background: #1b2132;
   border-radius: 8px;
   box-shadow: var(--quest-shadow);
   color: #fff;
@@ -1343,7 +1343,7 @@
 
 .vee-node span {
   align-items: center;
-  background: #dce5df;
+  background: #e1e2e9;
   border-radius: 50%;
   display: inline-flex;
   font-weight: 900;
@@ -1373,18 +1373,18 @@
 }
 
 .vee-node.complete {
-  background: #e6f3ec;
-  border-color: #8fd0a8;
+  background: #eff0f6;
+  border-color: #bcc0db;
 }
 
 .vee-node.rating-excellent {
-  background: #e5f6eb;
+  background: #f1f1f7;
   border-color: var(--quest-green);
 }
 
 .vee-node.rating-stable {
-  background: #edf7f1;
-  border-color: #8fd0a8;
+  background: #f4f4f9;
+  border-color: #bcc0db;
 }
 
 .vee-node.rating-fragile {
@@ -1428,7 +1428,7 @@
 }
 
 .legend-dot.complete {
-  background: #8fd0a8;
+  background: #bcc0db;
 }
 
 .legend-dot.fragile {
@@ -1478,7 +1478,7 @@
 }
 
 .chapter-row.complete {
-  background: #ecf7ef;
+  background: #f3f4f9;
 }
 
 .chapter-row.rating-excellent,

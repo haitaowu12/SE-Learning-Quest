@@ -1,4 +1,14 @@
-# Asterfall: The Last Relay
+# SE Learning Quest
+
+[**Breakwater**](https://asterfall.web.app/) is a three-watch harbour game. Pilot a rescue cutter, lay or recover radio buoys, and route a warning past rocky islands to a moving ferry. The night watch adds a crew working away from the receiver. Use the arrow keys or WASD to steer, or click or tap open water. Space handles a buoy, H sounds the horn, and P pauses. Completed watches unlock the next crossing and can be replayed from the title screen.
+
+The opening screen also links to the Classic RPG, illustrated campaign, and earlier learning labs.
+
+At the end of each watch, a timed log shows how far the warning travelled and when the crew acted. After the night watch, a floodgate drill gives you a different system to test. Choose whom to alert and where to measure the result, then decide what your recording establishes. [Breakwater learning guide](docs/BREAKWATER.md).
+
+[**Signal Floor**](https://asterfall.web.app/signal-floor/) is a separate multiplayer leadership game for 3–18 people. The group has one assignment, a changing checkerboard, and two rooms with different information. Players decide what to report, which instructions to pass on, and who should choose the next move. Choose a human coordinator or an automatic narrator, with opening lineups for groups of four, six, and ten. Everyone returns to a common room to compare experiences and take away their shared notes. [Host a session](leadership/README.md).
+
+## Asterfall: The Last Relay
 
 A browser RPG about rebuilding a world by understanding its connections. Play as **Iona Vale**, a keeper in training whose mentor disappears after the storm-warning relays fall silent. Cross six floating-island regions, assemble a travelling crew, expose an exclusion hidden inside a successful-looking network, and decide what the next generation will inherit.
 
@@ -6,7 +16,7 @@ Part of **SE Learning Quest**. The existing Coffee Lab and Harbour Line episodes
 
 The [illustrated RPG](docs/ILLUSTRATED_CAMPAIGN.md) is a complete **seven-chapter, 25-scene** journey starting at **`#adventure`**. Investigate objects with Iona and Pip, arrange a hearing, compare archive records, connect interface tiles, order a build, run warning exercises, hand over Sera’s watch, repair the service, include a new shelter, and leave the next keeper a support and retirement plan. Choices affect the exercised route, recurring resources and final charter.
 
-**Sail to Stormglass** at the end of [The Green Tally](docs/DISPATCH_ARCHIVE.md) continues into chapters four to seven at **`#adventure/voyage`**. Completed earlier saves can continue or be imported. The [opening guide](docs/ILLUSTRATED_RPG.md) and [Brass Quarter guide](docs/BRASS_QUARTER.md) describe the first two chapters. **Classic remains the default 24-quest campaign**, preserved at `#classic` with its existing progression and saves.
+**Sail to Stormglass** at the end of [The Green Tally](docs/DISPATCH_ARCHIVE.md) continues into chapters four to seven at **`#adventure/voyage`**. Completed earlier saves can continue or be imported. The [opening guide](docs/ILLUSTRATED_RPG.md) and [Brass Quarter guide](docs/BRASS_QUARTER.md) describe the first two chapters. **Classic is the original 24-quest campaign**, preserved at `#classic` with its existing progression and saves.
 
 ## Classic campaign
 
@@ -25,7 +35,7 @@ npm ci
 npm run dev
 ```
 
-Open the local address printed by Vite. The RPG is the default page. `#episodes` opens the two earlier learning episodes.
+Open the local address printed by Vite. Breakwater is the default page. `#classic` opens the original RPG. `#episodes` opens the two earlier learning episodes.
 
 For the production build under a GitHub Pages-style project path:
 
@@ -34,7 +44,7 @@ npm run build
 npm run preview:pages
 ```
 
-Open `http://127.0.0.1:4173/SE-Learning-Quest/`. The preview also serves `/renamed-project/` and `/` to exercise relative asset paths. `npm run preview` remains available for a standard Vite preview. The preview server is a development utility; the deployed game requires **only the static files in `dist/`**, without a backend, API keys, analytics or hosted fonts.
+Open `http://127.0.0.1:4173/SE-Learning-Quest/`. The preview also serves `/renamed-project/` and `/` to exercise relative asset paths. `npm run preview` remains available for a standard Vite preview. The preview server is a development utility; Breakwater and Asterfall run from the static files in `dist/`. The Signal Floor client uses its hosted room service.
 
 ## Saves and controls
 
