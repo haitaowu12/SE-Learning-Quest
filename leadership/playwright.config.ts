@@ -9,6 +9,8 @@ export default defineConfig({
   testMatch: '**/*.spec.ts',
   outputDir: '../output/playwright/leadership-tests',
   timeout: 90_000,
+  // A hosted runner crosses for three seconds, then sees the board on a subsequent network poll.
+  expect: { timeout: deployedURL ? 10_000 : 5_000 },
   workers: 1,
   use: { baseURL, trace: 'retain-on-failure', screenshot: 'only-on-failure' },
   projects: browsers.map((browserName) => ({

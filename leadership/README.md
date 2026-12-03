@@ -22,6 +22,8 @@ Allow about 15–20 minutes for a round and discussion. Give everyone the invita
 
 The public game runs on Firebase Hosting. Its Supabase Edge Function uses the same room engine as the local server. Only the function can read the stored room state. Players receive their own view. Rooms expire 24 hours after their last state change. Download the group notes before then.
 
+The room service uses Supabase’s free plan. After a quiet week, Supabase can pause the project. If a room will not open after a long break, the project owner can restore it in the Supabase dashboard. [Project pausing](https://supabase.com/docs/guides/platform/free-project-pausing)
+
 For a local workshop, run `HOST=0.0.0.0 npm run leadership` and open the network address printed by the server. For a rehearsal on one computer use `npm run leadership`. Local rooms end when the Node process stops.
 
 For a public release, apply the migrations in `supabase/migrations` to the dedicated Signal Floor project and deploy the `signal-floor` function using `supabase/config.toml`. The function authenticates each participant with a room-specific seat token. Run `npm run build` and deploy the resulting `dist/` to the configured Firebase site. The build includes only the public client at `/signal-floor/`. To exercise a deployed room with the browser tests, set `SIGNAL_FLOOR_TEST_URL` to its public game URL and run `npm run test:leadership:e2e`.
