@@ -38,8 +38,8 @@ For a public release, apply the migrations in `supabase/migrations` to the dedic
 
 Everyone returns to the common room. The three questions move from what happened to what the teams understood differently, then to one real handoff they could change. An unanswered briefing, a request for context, a cart blocking a move, or an observation becoming stale changes which questions the room receives.
 
-In automatic mode, the narrator picks up a participant’s written response and invites a perspective from another team. People can reply or pass. The question advances when everyone has taken a turn, or after 20 seconds when at least half have responded or passed and all three roles are represented. A question with some participation also advances 90 seconds after its first response. A silent group gets another prompt and time to think. The host can advance or finish a discussion manually.
+In automatic mode, the narrator picks up a participant’s written response and invites a perspective from another team. People can reply or pass. The question advances when everyone has taken a turn or 90 seconds after the first reply or pass. If the group moves on, use “Reply to” to answer an earlier question. A draft stays with its original question. A silent group gets another prompt and time to think. The host can advance or finish a discussion manually.
 
-**Download group notes** saves the round outcome, questions, coordinator follow-ups and attributed common-room replies in a text file. Replays in the same session include earlier rounds. The relay’s private notebook stays in its own browser tab.
+**Download group notes** saves the round outcome, questions, coordinator follow-ups and attributed common-room replies in a text file. Replays in the same session include earlier rounds. Control and relay players can prepare handoffs in private notebooks. Each notebook stays in its own browser tab.
 
 For a second round, choose one change together. For example, tell the floor the intended outcome and the limits on its decisions, then agree what it should report back. After rotating roles, compare a particular decision from each round.

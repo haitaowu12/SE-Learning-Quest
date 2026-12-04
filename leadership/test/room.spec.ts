@@ -95,6 +95,9 @@ test('three private perspectives share a brief, move units, discuss the round an
     await relay.getByRole('button', { name: /Travel to the floor/ }).click();
     await expect(relay.getByRole('img', { name: /cart at/i })).toBeVisible();
     await expect(control.locator('#listeners')).toContainText('alone');
+    await expect(control.locator('#narration')).toContainText('one question');
+    await control.getByLabel('Private notebook').fill('Which decision needs me?');
+    await expect(relay.getByLabel('Private notebook')).toHaveValue('');
     await expect(floor.locator('#listeners')).toContainText('Here with you');
     await relay.getByLabel('Private notebook').fill('The cart can close the next crossing.');
     await relay.reload();
@@ -110,6 +113,9 @@ test('three private perspectives share a brief, move units, discuss the round an
     await relay.getByRole('button', { name: /Travel to control/ }).click();
     await expect(relay.getByRole('button', { name: /Travel to the floor/ })).toBeEnabled();
     await expect(relay.getByRole('img', { name: /cart at/i })).toHaveCount(0);
+    await expect(relay.locator('#listeners')).toContainText('Control ·');
+    await expect(relay.locator('#messages .heard').first()).toContainText('Control ·');
+    await expect(relay.locator('#messages .heard').last()).toContainText('Floor ·');
     await say(relay, 'The floor has the assignments. The cart is moving.');
     await expect(control.getByRole('list', { name: 'Room messages' })).toContainText(
       'The cart is moving.',
@@ -142,9 +148,21 @@ test('three private perspectives share a brief, move units, discuss the round an
       ),
     );
     await expect(host.getByText(/2 of 2 units checked in/)).toBeVisible();
+    const draft = 'My information was out of date.';
+    await guest.getByLabel('Message', { exact: true }).fill(draft);
     await host.getByRole('button', { name: /Next prompt/ }).click();
     await expect(guest.getByText(/Discussion 2 of 3/i)).toBeVisible();
+    const target = guest.getByLabel('Reply to');
+    await expect(target).toHaveValue('0');
+    await guest.getByRole('button', { name: 'Send', exact: true }).click();
+    await expect(target).toHaveValue('1');
+    await expect(guest.locator('#notes-body ul').first()).toContainText(draft);
+    await target.selectOption('0');
+    await say(guest, 'I also needed the time of the observation.');
+    await expect(target).toHaveValue('1');
     await say(guest, 'I could change route once I knew the destination.');
+    await expect(guest.locator('#notes-body ul').first()).toContainText('time of the observation');
+    await expect(guest.locator('#notes-body ul').nth(1)).toContainText('change route');
     await expect(host.getByRole('list', { name: 'Room messages' })).toContainText(
       'I could change route',
     );
@@ -231,10 +249,30 @@ for (const [total, mode] of [
         await expect(runner.getByRole('img', { name: /cart at/i })).toBeVisible();
         await say(runner, 'Decide your route together.');
         await expect(floor.getByRole('button', { name: 'Move up' })).toBeEnabled();
-        await Promise.all([
-          floor.waitForResponse((r) => r.url().endsWith('/actions') && r.request().method() === 'POST'),
-          floor.getByRole('button', { name: 'Move up' }).click(),
-        ]);
+        // Send and move in quick succession on a slow connection.
+        let releaseChat = () => {};
+        const chatGate = new Promise<void>((resolve) => { releaseChat = resolve; });
+        await floor.route('**/actions', async (route) => {
+          await chatGate;
+          await route.continue();
+        }, { times: 1 });
+        const moved = floor.waitForResponse((r) =>
+          r.url().endsWith('/actions') && r.request().method() === 'POST' &&
+          r.request().postDataJSON().type === 'move',
+        );
+        try {
+          await floor.getByLabel('Message', { exact: true }).fill('Going up.');
+          await floor.getByRole('button', { name: 'Send', exact: true }).click();
+          await expect(floor.getByRole('button', { name: 'Sending…' })).toBeDisabled();
+          const up = floor.getByRole('button', { name: 'Move up' });
+          await up.click();
+          await expect(floor.locator('#unit-pos')).toContainText('Moving to');
+          await expect(up).toBeDisabled();
+        } finally {
+          releaseChat();
+        }
+        expect((await moved).ok()).toBeTruthy();
+        await expect(floor.locator('#unit-pos')).not.toContainText('Moving to');
         // Keep one host action in flight while they confirm the end of the round.
         let releaseSignal = () => {};
         if (total === 10) {

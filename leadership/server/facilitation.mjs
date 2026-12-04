@@ -86,8 +86,10 @@ export function livePrompt(room, player, now) {
       return 'Which parts of your observation may have changed on the walk back? Tell the desk what you saw and when.';
     if (onFloor && room.pawns.some((p) => p.checkedIn) && !room.pawns.every((p) => p.checkedIn))
       return 'One unit has checked in. What did you learn that the remaining operators can use?';
-    if (player.role === 'control' && now - room.started >= 45000 && !room.visits.control)
-      return 'What will you ask the next runner to confirm before you give another instruction?';
+    if (player.role === 'control' && !room.people.some((p) => p.role === 'relay' && p.location === 'control'))
+      return room.visits.control
+        ? 'Review the last report. What might have changed, and which decision can the floor make without you?'
+        : 'While the runners are away, jot down one question that would change your next instruction.';
   }
   if (player.role === 'control')
     return room.people.filter((p) => p.role === 'control').length > 1
@@ -147,13 +149,7 @@ export function progressDiscussion(room, now) {
   const d = room.discussion;
   if (room.mode !== 'auto' || d.done || !d.responded.size) return;
   const members = room.people.filter((p) => p.role !== 'coordinator');
-  const represented = new Set(members.filter((p) => d.responded.has(p.id)).map((p) => p.role));
-  const enough = d.responded.size >= Math.ceil(members.length / 2) && represented.size === 3;
-  if (
-    d.responded.size === members.length ||
-    (enough && now - d.opened >= 20000) ||
-    now - d.firstResponseAt >= 90000
-  )
+  if (d.responded.size === members.length || now - d.firstResponseAt >= 90000)
     nextDiscussion(room, now);
 }
 export function commonPrompt(room, now) {
@@ -168,7 +164,7 @@ export function commonPrompt(room, now) {
       return 'You can pass. Anyone who wants to add a perspective can still write here.';
     return now - d.opened >= 25000
       ? 'Start with one moment you remember. What did you know at the time?'
-      : 'Share your own view, or pass. The room will move on as different teams respond.';
+      : 'Reply or pass. We’ll move on when everyone has had a turn or 90 seconds after the first response.';
   }
   const heard = new Set(replies.map((e) => e.role));
   const missing = teams.find((role) => !heard.has(role));

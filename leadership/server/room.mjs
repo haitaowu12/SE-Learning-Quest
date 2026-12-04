@@ -233,9 +233,14 @@ function speak(room, player, action, now) {
   );
   const stage = common ? discussionStage(room, action) : null;
   const location = common ? 'common' : player.location;
+  requireThat(
+    action.location === undefined || action.location === location,
+    'The room changed before your message arrived. Check the audience and send again.',
+  );
   const recipients = room.people.filter((p) => common || p.location === location);
   const message = {
     id: ++room.msgId,
+    stage,
     sender: player.callSign + ' · ' + player.name,
     text,
     location,
@@ -555,7 +560,7 @@ export function viewRoom(room, player, now = Date.now()) {
   }
   view.messages = room.messages
     .filter((m) => m.recipients.includes(player.id))
-    .map(({ id, sender, text, location, t }) => ({ id, sender, text, location, t }));
+    .map(({ id, sender, text, location, t, stage }) => ({ id, sender, text, location, t, stage }));
   if (revealed) {
     view.debrief = {
       outcome: room.outcome,

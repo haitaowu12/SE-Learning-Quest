@@ -198,7 +198,7 @@ function startPolling() {
 let lastWrite = Promise.resolve();
 const pendingWrites = new Map();
 function action(type, extras = {}) {
-  if (!token || (busy && type === "move")) return Promise.resolve(false);
+  if (!token) return Promise.resolve(false);
   const { phase, round } = view;
   const key = JSON.stringify([type, extras, phase, round]);
   if (pendingWrites.has(key)) return pendingWrites.get(key);
@@ -388,31 +388,47 @@ function updateLobby() {
   }
 }
 function chatMarkup() {
-  return `<section class="chat"><div class="section-title"><h2 id="chat-title">Room conversation</h2></div><p id="listeners" class="listeners"></p><ol id="messages" class="messages" aria-label="Room messages" aria-live="polite"></ol><form id="say-form" class="send-form"><label class="sr-only" for="message">Message</label><input id="message" name="message" maxlength="280" placeholder="Message this room…" autocomplete="off" required><button class="small-primary" type="submit">Send</button></form></section>`;
+  return `<section class="chat"><div class="section-title"><h2 id="chat-title">Room conversation</h2></div><p id="listeners" class="listeners"></p><ol id="messages" class="messages" aria-label="Room messages" aria-live="polite"></ol>${view.debrief ? '<label class="reply-target">Reply to<select id="reply-stage"></select></label>' : ""}<form id="say-form" class="send-form"><label class="sr-only" for="message">Message</label><input id="message" name="message" maxlength="280" placeholder="Message this room…" autocomplete="off" required><button class="small-primary" type="submit">Send</button></form></section>`;
 }
 function wireChat() {
   const f = $("say-form");
-  let draftStage;
-  $("message").oninput = () => {
-    if (!$("message").value.trim()) draftStage = undefined;
-    else if (view.debrief) draftStage ??= view.debrief.promptIndex;
-  };
+  const submit = f.querySelector("button");
+  const target = $("reply-stage");
+  if (target) {
+    target.onchange = () => { target.dataset.chosen = "yes"; };
+    $("message").oninput = () => {
+      if (!$("message").value.trim()) {
+        delete target.dataset.chosen;
+        target.value = String(view.debrief.promptIndex);
+      }
+    };
+  }
   f.onsubmit = async (e) => {
     e.preventDefault();
     const input = $("message"),
       message = input.value.trim();
-    if (!message) return;
-    if (
-      await action("say", {
-        text: message,
-        stage: draftStage ?? view.debrief?.promptIndex,
-      })
-    ) {
+    if (!message || submit.disabled) return;
+    submit.disabled = true;
+    submit.setAttribute("aria-busy", "true");
+    submit.textContent = "Sending…";
+    const sent = await action("say", {
+      text: message,
+      stage: target ? Number(target.value) : undefined,
+      location: view.location,
+    });
+    if (!f.isConnected) return;
+    submit.removeAttribute("aria-busy");
+    submit.textContent = "Send";
+    submit.disabled = view.location === "transit";
+    if (sent) {
       if (input.value.trim() === message) {
         input.value = "";
-        draftStage = undefined;
+        if (target) {
+          delete target.dataset.chosen;
+          target.value = String(view.debrief.promptIndex);
+        }
       }
-      input.focus();
+      if (document.activeElement === document.body || document.activeElement === submit) input.focus();
     }
   };
 }
@@ -421,18 +437,37 @@ function chatUpdate() {
   const list = $("messages");
   const pinned = list.scrollHeight - list.scrollTop - list.clientHeight < 15;
   const prev = list.dataset.signature;
-  const items = v.messages
-    .map(
-      (m) =>
-        `<li><strong>${escape(m.sender)}</strong> ${escape(m.text)}${v.me.role === "relay" && m.location !== v.location && v.phase === "playing" ? "<small> · " + escape(m.location) + "</small>" : ""}</li>`,
-    )
-    .join("");
+  const isRunner = v.phase === "playing" && v.me.role === "relay";
+  if (v.debrief) {
+    const target = $("reply-stage");
+    const { prompts, promptIndex } = v.debrief;
+    const drafting = $("message").value.trim() || target.dataset.chosen;
+    const selected = drafting ? target.value : String(promptIndex);
+    updateHTML("reply-stage", prompts.slice(0, promptIndex + 1).map((prompt, index) =>
+      `<option value="${index}">Q${index + 1} · ${escape(prompt)}</option>`
+    ).join(""));
+    target.value = selected;
+  }
+  const items = v.messages.map((m) => {
+    let source = "";
+    if (isRunner) {
+      const room = m.location === "floor" ? "Floor" : "Control";
+      source = `<small class="heard">${room} · ${clock(m.t)}</small>`;
+    } else if (Number.isInteger(m.stage)) {
+      source = `<small class="heard">Q${m.stage + 1}</small>`;
+    }
+    return `<li>${source}<strong>${escape(m.sender)}</strong> ${escape(m.text)}</li>`;
+  }).join("");
   updateHTML("messages", items || '<li class="muted">No messages yet.</li>');
   if (prev !== list.dataset.signature && pinned)
     list.scrollTop = list.scrollHeight;
   const underway = v.phase === "playing" && v.location === "transit";
   $("message").disabled = underway;
-  $("say-form").querySelector("button").disabled = underway;
+  const submit = $("say-form").querySelector("button");
+  submit.disabled = underway || submit.hasAttribute("aria-busy");
+  $("message").placeholder = isRunner
+    ? underway ? "In transit…" : v.location === "floor" ? "Message the floor…" : "Message control…"
+    : "Message this room…";
   const audience = v.phase === "debrief" ? v.roster : v.present || [];
   const others = audience.filter((p) => p.id !== v.me.id).map((p) => p.name);
   put(
@@ -440,14 +475,14 @@ function chatUpdate() {
     underway
       ? "In transit. Your notebook travels with you."
       : others.length
-        ? "Here with you · " + others.join(", ")
-        : "You are here alone.",
+        ? (isRunner ? (v.location === "floor" ? "Floor" : "Control") + " · " : "Here with you · ") + others.join(", ")
+        : "You are here alone. Only you will see messages sent now.",
   );
   put(
     "chat-title",
     v.phase === "debrief"
       ? "Common room conversation"
-      : underway
+      : isRunner
         ? "Messages heard"
         : v.location === "control"
           ? "Control conversation"
@@ -476,6 +511,11 @@ function stationMarkup() {
 }
 function game() {
   const r = view.me.role;
+  const notePrompt = r === "control"
+    ? "What can the floor decide? What do you need the next runner to confirm?"
+    : "What do you want to carry back?";
+  const notebook = r === "floor" ? "" :
+    `<label class="notes">Private notebook<textarea id="notebook" rows="3" maxlength="1000" placeholder="${notePrompt}"></textarea></label>`;
   app.innerHTML = `<section class="inner game role-${r}"><div class="page-header"><div><p class="overline" id="call-sign"></p><h1>${heading[r]}</h1></div><div class="clock" aria-label="Time remaining"><span>Round clock</span><strong id="clock"></strong></div></div>
   ${narrator()}<div class="game-grid"><section class="stage" id="stage">
   <div id="board-wrap"><div class="board-stage"><canvas id="table" tabindex="0" role="img" aria-label="Checkerboard floor"></canvas></div><div id="board-description" class="board-description"></div></div>
@@ -483,7 +523,7 @@ function game() {
   <div id="move-controls"><div id="owned"><label for="pawn">Your unit</label><select id="pawn" aria-label="Your unit"></select><span id="unit-pos" aria-live="polite"></span></div>
   <div class="directions" aria-label="Move selected unit"><button data-dir="up" aria-label="Move up">↗ <small>Row −</small></button><button data-dir="left" aria-label="Move left">↖ <small>Col −</small></button><button data-dir="right" aria-label="Move right">↘ <small>Col +</small></button><button data-dir="down" aria-label="Move down">↙ <small>Row +</small></button></div></div>
   <div id="travels"><button id="travel" class="primary"></button></div></section>
-  <aside class="communications">${chatMarkup()}<div id="signal-controls" class="signal-controls"><span>Signal this room</span><button class="quiet" id="need-context">Need more context</button><button class="quiet" id="changed">Conditions changed</button></div><p id="station-signal" role="status"></p>${r === "relay" ? '<label class="notes">Private notebook<textarea id="notebook" rows="3" maxlength="1000" placeholder="What do you want to carry back?"></textarea></label>' : ""}${hostTools()}</aside></div></section>`;
+  <aside class="communications">${chatMarkup()}<div id="signal-controls" class="signal-controls"><span>Signal this room</span><button class="quiet" id="need-context">Need more context</button><button class="quiet" id="changed">Conditions changed</button></div><p id="station-signal" role="status"></p>${notebook}${hostTools()}</aside></div></section>`;
   board = new Board($("table"), r === "floor" ? tapCell : null);
   $("table").onkeydown = (e) => {
     const d = {
@@ -504,9 +544,14 @@ function game() {
     selection = $("pawn").value;
     updateGame();
   };
-  $("travel").onclick = () =>
-    action("travel", { to: view.location === "floor" ? "control" : "floor" });
-  if (r === "relay") {
+  $("travel").onclick = async () => {
+    const travel = $("travel");
+    travel.disabled = true;
+    travel.textContent = "Leaving…";
+    const sent = await action("travel", { to: view.location === "floor" ? "control" : "floor" });
+    if (!sent && travel.isConnected) updateGame();
+  };
+  if (notebook) {
     const key = cacheKey(code) + ".round." + view.round + ".notes";
     $("notebook").value = localGet(key);
     $("notebook").oninput = (e) => localSet(key, e.target.value);
@@ -516,7 +561,9 @@ function game() {
   wireChat();
   wireHost();
 }
+let pendingMove = "";
 function tapCell(x, y) {
+  if (pendingMove) return;
   const v = view;
   const clicked = v.board.pawns.find(
     (p) => !p.checkedIn && p.x === x && p.y === y && p.owner === v.me.id,
@@ -530,13 +577,23 @@ function tapCell(x, y) {
   if (p && Math.abs(x - p.x) + Math.abs(y - p.y) === 1) move(x - p.x, y - p.y);
   else tell("Choose one square directly beside your unit.");
 }
-function move(dx, dy) {
-  if (!selection) return;
+async function move(dx, dy) {
+  if (!selection || pendingMove) return;
   if (!view.board?.released) {
     tell("Wait for the relay to brief the floor.");
     return;
   }
-  action("move", { pawn: selection, dx, dy });
+  const pawn = view.board.pawns.find((p) => p.id === selection);
+  const x = pawn.x + dx, y = pawn.y + dy;
+  if (x < 0 || x >= view.board.size || y < 0 || y >= view.board.size) {
+    tell("That square is outside the floor.");
+    return;
+  }
+  pendingMove = "Moving to " + cellName(x, y) + "…";
+  updateGame();
+  await action("move", { pawn: selection, dx, dy });
+  pendingMove = "";
+  if ($("move-controls")) updateGame();
 }
 function tableInfo(b) {
   const occupied = b.pawns
@@ -626,11 +683,11 @@ function updateGame() {
           .join(""),
       );
       $("pawn").value = selection;
-      $("pawn").disabled = !mine.length;
+      $("pawn").disabled = !mine.length || !!pendingMove;
       const p = mine.find((p) => p.id === selection);
-      put("unit-pos", p ? cellName(p.x, p.y) : "Checked in");
+      put("unit-pos", pendingMove || (p ? cellName(p.x, p.y) : "Checked in"));
       for (const btn of app.querySelectorAll("[data-dir]"))
-        btn.disabled = !b.released || !p;
+        btn.disabled = !b.released || !p || !!pendingMove;
     }
     updateBoard(b, r === "floor");
   }

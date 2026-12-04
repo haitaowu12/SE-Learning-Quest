@@ -540,6 +540,23 @@ select {
 .muted {
   color: var(--muted);
 }
+.messages .heard {
+  display: block;
+  font: 600 0.7rem var(--mono);
+  margin: 0.2rem 0;
+}
+.reply-target {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.84rem;
+  white-space: nowrap;
+}
+.reply-target select {
+  flex: 1;
+  text-overflow: ellipsis;
+}
 .send-form {
   display: flex;
   gap: 6px;

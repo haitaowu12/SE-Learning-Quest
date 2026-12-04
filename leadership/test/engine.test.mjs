@@ -124,6 +124,11 @@ test('three perspectives share information by travelling, recover their seat, an
       final = send(floor, { type: 'move', pawn: pawn.id, ...offset }, 8000);
   }
   assert.equal(final.phase, 'debrief');
+  assert.throws(
+    () => send(control, { type: 'say', location: 'control', text: 'For the desk only.' }, 8001),
+    /room changed/,
+  );
+  assert.equal(see(floor, 8001).messages.length, 0);
   assert.equal(final.debrief.outcome, 'completed');
   assert.match(final.debrief.prompts[1], /between an observation and a report|older view of the cart/);
   assert.ok(final.debrief.events.some((e) => e.text.includes('B3') && e.text.includes('C3')));
@@ -268,6 +273,17 @@ for (const count of [4, 6, 10]) {
     });
   }
 }
+
+test('hearing all three roles leaves time for the second floor player to answer', () => {
+  const { host, people, floor, relay, control, send, see } = workshop(4);
+  send(host, { type: 'end' }, 1000);
+  for (const player of [floor, relay, control])
+    send(player, { type: 'say', stage: 0, text: 'I saw a change.' }, 22000);
+  const other = people.find((p) => p.role === 'floor' && p !== floor);
+  assert.equal(see(other, 60000).debrief.promptIndex, 0);
+  send(other, { type: 'say', stage: 0, text: 'I waited for the cart.' }, 61000);
+  assert.equal(see(host, 61000).debrief.promptIndex, 1);
+});
 
 test('automatic facilitation responds locally, invites another perspective, handles silence and keeps late replies with their question', () => {
   const { floor, relay, control, send, see, host } = workshop();
