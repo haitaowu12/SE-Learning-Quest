@@ -43,6 +43,7 @@ function directionsTo(board, pawn, target) {
 test('three perspectives share information by travelling, recover their seat, and reunite at debrief', () => {
   const { host, floor, relay, control, see, send } = workshop();
   const goal = see(control);
+  assert.equal(see(floor).me.callSign, 'Units A & B');
   const target = goal.assignments.find((a) => a.pawn === 'A');
   assert.equal(goal.board, undefined);
   assert.equal(see(floor).assignments, undefined);
@@ -99,6 +100,8 @@ test('three perspectives share information by travelling, recover their seat, an
   send(relay, { type: 'travel', to: 'control' }, 3002);
   send(floor, { type: 'move', pawn: 'A', dx: 0, dy: -1 }, 3500);
   assert.throws(() => send(floor, { type: 'move', pawn: 'A', dx: 0, dy: -1 }, 4000), /cart blocks B3/);
+  assert.match(see(floor, 4100).narration, /cart blocked Unit A at B3/);
+  assert.doesNotMatch(see(control, 4100).narration, /B3/);
   assert.throws(() => send(floor, { type: 'move', pawn: 'A', dx: 0, dy: -2 }, 4500), /one square/);
   const newBoard = send(
     floor,
@@ -241,17 +244,35 @@ for (const count of [4, 6, 10]) {
         assert.ok(desks.every((p) => see(p).narration !== 'What will you carry back?'));
         assert.throws(() => send(host, { type: 'move', pawn: 'A', dx: 0, dy: 1 }), /Only floor/);
       }
+      if (count === 10) {
+        for (const desk of desks) send(desk, { type: 'say', text: 'Here is my brief.' });
+        for (const runner of runners) send(runner, { type: 'say', text: 'I will carry my part.' });
+        assert.equal(see(floor[0]).messages.length, 0);
+        for (const pawn of see(floor[0]).board.pawns)
+          assert.equal(floor.find((p) => p.id === pawn.owner).callSign, 'Unit ' + pawn.id);
+      }
       for (const r of runners) send(r, { type: 'travel', to: 'floor' });
       send(runners[0], { type: 'say', text: 'You can choose the route.' }, 3000);
+      if (count === 10) send(runners[1], { type: 'say', text: 'I will report arrivals.' }, 3100);
       for (const assignment of assignments) {
         const board = see(floor[0], 4000).board;
         const pawn = board.pawns.find((p) => p.id === assignment.pawn);
+        if (count === 10 && mode === 'auto' && board.pawns.filter((p) => p.checkedIn).length === 3)
+          assert.match(see(floor[0], 4000).narration, /3 of 4 units checked in/);
         const dest = board.markers.find((m) => m.shape === assignment.shape);
         const operator = floor.find((p) => p.id === pawn.owner);
         for (const step of directionsTo(board, pawn, dest))
           send(operator, { type: 'move', pawn: pawn.id, ...step }, 4000);
       }
       assert.ok(people.every((p) => see(p, 5000).debrief.outcome === 'completed'));
+      if (count === 10) {
+        const { events, prompts } = see(host, 5000).debrief;
+        assert.match(prompts[0], /runners/);
+        for (const runner of runners) {
+          assert.ok(events.some((e) => e.text.includes(runner.callSign + ' arrived at the floor')));
+          assert.ok(events.some((e) => e.text.includes(runner.name + ' at the desk said')));
+        }
+      }
       for (let i = 0; i < 3; i++) {
         for (const p of people.filter((p) => p.role !== 'coordinator'))
           send(
@@ -274,15 +295,32 @@ for (const count of [4, 6, 10]) {
   }
 }
 
+test('a delayed first arrival gives the runner and operators different instructions', () => {
+  const { send, see, floor, relay } = workshop(10);
+  assert.match(see(floor, 31000).narration, /While you wait/);
+  send(relay, { type: 'travel', to: 'floor' }, 32000);
+  assert.match(see(relay, 35000).narration, /first message/);
+  assert.match(see(floor, 35000).narration, /runner is here/);
+  assert.equal(see(floor, 35000).board.released, false);
+  send(relay, { type: 'say', text: 'Choose your route.' }, 36000);
+  assert.equal(see(floor, 36000).board.released, true);
+});
+
 test('hearing all three roles leaves time for the second floor player to answer', () => {
   const { host, people, floor, relay, control, send, see } = workshop(4);
   send(host, { type: 'end' }, 1000);
   for (const player of [floor, relay, control])
     send(player, { type: 'say', stage: 0, text: 'I saw a change.' }, 22000);
   const other = people.find((p) => p.role === 'floor' && p !== floor);
-  assert.equal(see(other, 60000).debrief.promptIndex, 0);
+  const waiting = see(other, 60000).debrief;
+  assert.equal(waiting.promptIndex, 0);
+  assert.equal(waiting.responseCount, 3);
+  assert.equal(waiting.secondsLeft, 52);
   send(other, { type: 'say', stage: 0, text: 'I waited for the cart.' }, 61000);
-  assert.equal(see(host, 61000).debrief.promptIndex, 1);
+  const next = see(host, 61000).debrief;
+  assert.equal(next.promptIndex, 1);
+  assert.equal(next.responseCount, 0);
+  assert.equal(next.secondsLeft, null);
 });
 
 test('automatic facilitation responds locally, invites another perspective, handles silence and keeps late replies with their question', () => {

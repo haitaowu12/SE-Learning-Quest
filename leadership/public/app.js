@@ -123,7 +123,12 @@ function entry() {
       return;
     }
     busy = true;
-    $("enter").disabled = true;
+    const enter = $("enter");
+    const label = enter.textContent;
+    const controls = [$("create-tab"), $("join-tab"), ...enter.form.elements];
+    for (const control of controls) control.disabled = true;
+    enter.setAttribute("aria-busy", "true");
+    enter.textContent = entryMode === "create" ? "Opening room…" : "Joining room…";
     put("entry-error", "");
     try {
       const result = await request(
@@ -144,7 +149,11 @@ function entry() {
       put("entry-error", err.message);
     } finally {
       busy = false;
-      if ($("enter")) $("enter").disabled = false;
+      if (enter.isConnected) {
+        for (const control of controls) control.disabled = false;
+        enter.removeAttribute("aria-busy");
+        enter.textContent = label;
+      }
     }
   };
   setMode(entryMode);
@@ -453,6 +462,8 @@ function chatUpdate() {
     if (isRunner) {
       const room = m.location === "floor" ? "Floor" : "Control";
       source = `<small class="heard">${room} · ${clock(m.t)}</small>`;
+    } else if (v.phase === "playing") {
+      source = `<small class="message-time">${clock(m.t)}</small> `;
     } else if (Number.isInteger(m.stage)) {
       source = `<small class="heard">Q${m.stage + 1}</small>`;
     }
@@ -469,7 +480,9 @@ function chatUpdate() {
     ? underway ? "In transit…" : v.location === "floor" ? "Message the floor…" : "Message control…"
     : "Message this room…";
   const audience = v.phase === "debrief" ? v.roster : v.present || [];
-  const others = audience.filter((p) => p.id !== v.me.id).map((p) => p.name);
+  const others = audience
+    .filter((p) => p.id !== v.me.id)
+    .map((p) => v.debrief ? p.name : p.name + " (" + p.callSign + ")");
   put(
     "listeners",
     underway
@@ -823,7 +836,7 @@ function notesBody(n) {
 }
 function debrief() {
   app.innerHTML = `<section class="inner common"><div class="page-header"><div><p class="overline">Round ${view.round} · Group debrief</p><h1>Common room</h1></div></div>
-  ${narrator()}<div class="game-grid"><section><div class="conversation-card"><p class="overline" id="prompt-num"></p><h2 id="prompt" aria-live="polite"></h2><p id="followup" role="status"></p><button class="quiet" id="pass">Pass this question</button> <button class="quiet" id="next">Next prompt →</button></div><div class="round-record"><h2>Round record</h2><p id="summary"></p><details><summary>Reveal the floor and the brief</summary><div class="board-stage"><canvas id="table" role="img" aria-label="Final board"></canvas></div><p id="board-description" class="board-description"></p><div class="brief" id="brief"></div></details><ol id="events" class="events"></ol></div></section>
+  ${narrator()}<div class="game-grid"><section><div class="conversation-card"><p class="overline" id="prompt-num"></p><h2 id="prompt" aria-live="polite"></h2><p id="followup" role="status"></p><p id="discussion-progress" class="listeners"></p><button class="quiet" id="pass">Pass this question</button> <button class="quiet" id="next">Next prompt →</button></div><div class="round-record"><h2>Round record</h2><p id="summary"></p><details><summary>Reveal the floor and the brief</summary><div class="board-stage"><canvas id="table" role="img" aria-label="Final board"></canvas></div><p id="board-description" class="board-description"></p><div class="brief" id="brief"></div></details><ol id="events" class="events"></ol></div></section>
   <aside class="communications">${chatMarkup()}${view.me.role === "coordinator" ? cueForm(false) : ""}<details id="shared-notes" class="shared-notes"><summary>Shared learning notes</summary><div id="notes-body"></div></details><button class="quiet" id="download-notes">Download group notes</button><section class="group-reveal"><h2>At each station</h2><div class="roster-line" id="roster"></div></section><button id="replay" class="primary">Play again →</button></aside></div></section>`;
   board = new Board($("table"));
   $("next").onclick = () =>
@@ -860,7 +873,13 @@ function updateDebrief() {
       ? "Finish discussion"
       : "Next prompt →",
   );
-  visible("pass", v.mode === "auto" && !d.done);
+  const automatic = v.mode === "auto" && !d.done;
+  visible("discussion-progress", automatic);
+  if (automatic) {
+    const remaining = d.secondsLeft == null ? "" : " · Up to " + clock(d.secondsLeft) + " left";
+    put("discussion-progress", d.responseCount + " of " + v.roster.length + " replied or passed" + remaining);
+  }
+  visible("pass", automatic);
   $("pass").disabled = d.participated;
   put("pass", d.participated ? "Response recorded" : "Pass this question");
   if ($("cue-form")) visible("cue-form", !d.done);

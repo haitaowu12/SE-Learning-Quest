@@ -226,6 +226,15 @@ for (const [total, mode] of [
         const floor = pages[roles.indexOf('The floor')],
           desk = pages[roles.indexOf('Control')],
           runner = pages[roles.indexOf('The relay')];
+        if (total === 10) {
+          for (const [i, page] of pages.entries()) {
+            if (roles[i] !== 'The floor') continue;
+            const unit = await page.getByLabel('Your unit').inputValue();
+            await expect(page.locator('#call-sign')).toContainText('Unit ' + unit);
+            await expect(page.locator('#listeners')).toContainText('(Unit ');
+          }
+          await expect(desk.locator('#listeners')).toContainText('(Runner ');
+        }
         await floor.getByRole('button', { name: 'Need more context' }).click();
         await expect(floor.locator('#station-signal')).toContainText('Needs more context');
         await expect(desk.locator('#station-signal')).toBeEmpty();
@@ -298,6 +307,15 @@ for (const [total, mode] of [
           ),
         );
         await expect(desk.locator('#prompt')).toContainText(/context/i);
+        if (total === 10) {
+          await desk.setViewportSize({ width: 390, height: 844 });
+          const chat = await desk.locator('#say-form').boundingBox();
+          const record = await desk.locator('.round-record').boundingBox();
+          expect(chat!.y).toBeLessThan(record!.y);
+          expect(await desk.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+          if (info.project.name === 'chromium')
+            await desk.screenshot({ path: info.outputPath('ten-mobile-discussion.png') });
+        }
         if (mode === 'human') {
           await host.getByLabel('Your question').fill('Who could choose the route on your shift?');
           await host.getByRole('button', { name: 'Send prompt' }).click();

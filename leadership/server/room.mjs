@@ -7,6 +7,7 @@ import {
   nextDiscussion,
   trackDiscussion,
   progressDiscussion,
+  discussionSecondsLeft,
   commonPrompt,
   reactionLabels,
 } from './facilitation.mjs';
@@ -136,7 +137,6 @@ function begin(room, now) {
   room.messages = [];
   room.msgId = 0;
   room.visits = { floor: 0, control: 0 };
-  room.heard = { floor: 0, control: 0 };
   room.blocks = 0;
   room.firstMoves = new Set();
   const previousA = room.assignments?.[0].shape;
@@ -146,17 +146,17 @@ function begin(room, now) {
     return { shape: i === 0 ? 'circle' : 'triangle', x, y };
   });
   const floors = [];
-  const numbers = { floor: 0, relay: 0, control: 0 };
+  const numbers = { relay: 0, control: 0 };
   for (const [i, person] of room.order.entries()) {
     person.role = roles[(i + room.round - 1) % 3];
-    person.callSign =
-      { floor: 'Unit', relay: 'Runner', control: 'Desk' }[person.role] + ' ' + ++numbers[person.role];
+    if (person.role === 'floor') floors.push(person);
+    else person.callSign = (person.role === 'relay' ? 'Runner ' : 'Desk ') + ++numbers[person.role];
     person.location = person.role === 'floor' ? 'floor' : 'control';
     person.destination = null;
     person.arrives = null;
     person.departure = null;
     person.returnedFromFloor = false;
-    if (person.role === 'floor') floors.push(person);
+    person.spokeOnFloor = false;
   }
   const positions = room.round === 1 ? starts : shuffled(starts);
   room.pawns = Array.from({ length: Math.max(2, floors.length, numbers.control) }, (_, i) => ({
@@ -166,6 +166,10 @@ function begin(room, now) {
     owner: floors[i % floors.length].id,
     checkedIn: false,
   }));
+  for (const operator of floors) {
+    const units = room.pawns.filter((p) => p.owner === operator.id).map((p) => p.id);
+    operator.callSign = (units.length === 1 ? 'Unit ' : 'Units ') + units.join(' & ');
+  }
   const shapes = shuffled(room.pawns.map((_, i) => (i % 2 ? 'triangle' : 'circle')));
   if (shapes[0] === previousA) {
     const other = shapes.findIndex((shape) => shape !== previousA);
@@ -188,7 +192,8 @@ function finish(room, outcome, now) {
   room.outcome = outcome;
   event(room, now, why[outcome]);
   const n = room.pawns.filter((p) => p.checkedIn).length;
-  room.summary = n + ' of ' + room.pawns.length + ' units checked in. ' + why[outcome];
+  room.summary = n + ' of ' + room.pawns.length + ' units checked in.';
+  if (outcome !== 'completed') room.summary += ' ' + why[outcome];
   room.ended = now;
   room.messages = [];
   openDiscussion(room, now);
@@ -212,12 +217,12 @@ function advance(room, now) {
     if (person.destination && person.arrives <= through) {
       person.location = person.destination;
       if (person.location === 'control') person.returnedFromFloor = true;
-      if (++room.visits[person.location] <= 2)
-        event(
-          room,
-          person.arrives,
-          person.callSign + ' arrived at the ' + (person.location === 'floor' ? 'floor.' : 'desk.'),
-        );
+      room.visits[person.location]++;
+      event(
+        room,
+        person.arrives,
+        person.callSign + ' arrived at the ' + (person.location === 'floor' ? 'floor.' : 'desk.'),
+      );
       person.destination = null;
     }
   }
@@ -271,8 +276,7 @@ function speak(room, player, action, now) {
     player.departure = null;
   }
   const relayPresent = recipients.some((p) => p.role === 'relay');
-  if (relayPresent && room.heard[location] < 4) {
-    room.heard[location]++;
+  if (relayPresent && room.msgId <= 200) {
     event(
       room,
       now,
@@ -284,9 +288,12 @@ function speak(room, player, action, now) {
         '”',
     );
   }
-  if (location === 'floor' && player.role === 'relay' && !room.released) {
-    room.released = true;
-    event(room, now, 'The floor could move after ' + player.callSign + ' spoke to the team.');
+  if (location === 'floor' && player.role === 'relay') {
+    player.spokeOnFloor = true;
+    if (!room.released) {
+      room.released = true;
+      event(room, now, 'The floor could move after ' + player.callSign + ' spoke to the team.');
+    }
   }
 }
 function move(room, player, input, now) {
@@ -307,13 +314,9 @@ function move(room, player, input, now) {
     'That square is outside the floor.',
   );
   if (sameCell(next, room.obstacle)) {
-    room.lastBlock = now;
+    room.lastBlock = { at: now, unit: pawn.id, square: coordinate(next) };
     if (room.blocks++ === 0)
-      event(
-        room,
-        now,
-        'The cart at ' + coordinate(next) + ' blocked Unit ' + pawn.id + '’s attempted move.',
-      );
+      event(room, now, 'The cart at ' + room.lastBlock.square + ' blocked Unit ' + pawn.id + '’s attempted move.');
     throw new RoomError(409, 'The cart blocks ' + coordinate(next) + '. Wait or choose another route.');
   }
   requireThat(
@@ -570,6 +573,8 @@ export function viewRoom(room, player, now = Date.now()) {
       promptIndex: room.discussion.index,
       done: room.discussion.done,
       participated: room.discussion.responded.has(player.id),
+      responseCount: room.discussion.responded.size,
+      secondsLeft: room.mode === 'auto' ? discussionSecondsLeft(room.discussion, now) : null,
       notes: notes(room),
       history: room.pastNotes ?? [],
     };

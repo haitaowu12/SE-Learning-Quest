@@ -14,6 +14,10 @@ const questions = {
     'Think back to the first briefing. What did you think the other room already knew?',
     'When the floor was released, what could each team decide for itself? Who was still missing a piece of the picture?',
   ],
+  runners: [
+    'Several runners spoke on the floor. Which messages helped you check what you heard? Which were hard to keep track of?',
+    'How did the runners divide the work? Where did their reports overlap or leave gaps?',
+  ],
   stale: [
     'The cart moved between an observation and a report. Which parts of the report were still safe to act on?',
     'The runner came back with an older view of the cart. What could the desk delegate to the people who could see it now?',
@@ -73,20 +77,39 @@ export function livePrompt(room, player, now) {
         'Which part of your last instruction still holds after the change?',
       ]);
     }
-    if (onFloor && room.lastBlock && now - room.lastBlock < 25000)
-      return variant(room, [
-        'The cart blocked a move. What can the floor decide while the route is changing?',
-        'That route was occupied. Which constraint should stay fixed while you try another path?',
+    const block = room.lastBlock;
+    if (onFloor && block && now - block.at < 25000) {
+      const question = variant(room, [
+        'What can the floor decide while the route is changing?',
+        'Which constraint should stay fixed while you try another path?',
       ]);
-    if (now - room.started >= 30000 && !room.released && (onFloor || player.role === 'relay'))
-      return onFloor
-        ? 'While you wait, agree on one thing you need from the first runner.'
-        : 'What could you learn by going to the floor now?';
-    if (player.role === 'relay' && !onFloor && player.returnedFromFloor)
-      return 'Which parts of your observation may have changed on the walk back? Tell the desk what you saw and when.';
-    if (onFloor && room.pawns.some((p) => p.checkedIn) && !room.pawns.every((p) => p.checkedIn))
-      return 'One unit has checked in. What did you learn that the remaining operators can use?';
-    if (player.role === 'control' && !room.people.some((p) => p.role === 'relay' && p.location === 'control'))
+      return 'The cart blocked Unit ' + block.unit + ' at ' + block.square + '. ' + question;
+    }
+    const runnerHere = room.people.some(
+      (p) => p !== player && p.role === 'relay' && p.location === player.location,
+    );
+    if (onFloor && !room.released) {
+      if (player.role === 'relay')
+        return 'Your first message here lets the floor move. What do the operators need to hear?';
+      if (runnerHere)
+        return 'A runner is here. Ask what you need to know before moving.';
+      if (now - room.started >= 30000)
+        return 'While you wait, agree on one thing you need from the next runner.';
+    }
+    if (player.role === 'relay' && !onFloor) {
+      if (player.returnedFromFloor)
+        return 'Which parts of your observation may have changed on the walk back? Tell the desk what you saw and when.';
+      if (runnerHere)
+        return 'Who will carry each part of the brief, and who will bring back an update?';
+      if (!room.released && now - room.started >= 30000)
+        return 'What could you learn by going to the floor now?';
+    }
+    if (onFloor) {
+      const checkedIn = room.pawns.filter((p) => p.checkedIn).length;
+      if (checkedIn)
+        return checkedIn + ' of ' + room.pawns.length + ' units checked in. What can help the remaining operators?';
+    }
+    if (player.role === 'control' && !runnerHere)
       return room.visits.control
         ? 'Review the last report. What might have changed, and which decision can the floor make without you?'
         : 'While the runners are away, jot down one question that would change your next instruction.';
@@ -105,8 +128,10 @@ export function livePrompt(room, player, now) {
 }
 
 export function openDiscussion(room, now) {
+  const multipleRunners = room.people.filter((p) => p.spokeOnFloor).length > 1;
+  const briefing = multipleRunners ? 'runners' : room.released ? 'first' : 'wait';
   const topics = [
-    room.flags.context ? 'context' : room.released ? 'first' : 'wait',
+    room.flags.context ? 'context' : briefing,
     room.flags.stale
       ? 'stale'
       : room.blocks
@@ -145,11 +170,15 @@ export function trackDiscussion(room, player, stage, kind, text, now) {
   }
   progressDiscussion(room, now);
 }
+export function discussionSecondsLeft(d, now) {
+  if (d.firstResponseAt == null) return null;
+  return Math.max(0, Math.ceil((d.firstResponseAt + 90000 - now) / 1000));
+}
 export function progressDiscussion(room, now) {
   const d = room.discussion;
   if (room.mode !== 'auto' || d.done || !d.responded.size) return;
   const members = room.people.filter((p) => p.role !== 'coordinator');
-  if (d.responded.size === members.length || now - d.firstResponseAt >= 90000)
+  if (d.responded.size === members.length || discussionSecondsLeft(d, now) === 0)
     nextDiscussion(room, now);
 }
 export function commonPrompt(room, now) {
