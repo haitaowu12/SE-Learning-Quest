@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   boardedAt,
   blank,
@@ -117,7 +117,7 @@ export default function Skyline() {
   const [test, choose] = useState<Condition>(() =>
     s.joint ? 'combined' : (work.trials.at(-1) ?? shift.tests[0]),
   );
-  const t = simulate(i, p, test);
+  const t = useMemo(() => simulate(i, p, test), [i, p, test]);
   const reduced = useMedia('(prefers-reduced-motion: reduce)');
   const small = useMedia('(max-width: 680px)');
   const [time, seek] = useState<number | null>(() =>
@@ -132,9 +132,12 @@ export default function Skyline() {
   const progress = time ?? 0,
     end = progress >= t.finish,
     inFlight = time !== null && !end;
-  const completed = covers(i, work);
+  const completed = useMemo(() => covers(i, work), [i, work]);
   const remaining = shift.budget - price(p);
-  const old = !done && s.previous?.trials.includes(test) ? simulate(i, s.previous.plan, test) : null;
+  const old = useMemo(
+    () => (!done && s.previous?.trials.includes(test) ? simulate(i, s.previous.plan, test) : null),
+    [i, done, s.previous, test],
+  );
   const pending = shift.tests.find((c) => !work.trials.includes(c));
   function save(data: Progress) {
     let msg = notice;
@@ -187,13 +190,14 @@ export default function Skyline() {
   }
   useEffect(() => {
     if (!playing) return;
-    let frame = 0,
-      last = performance.now(),
-      now = progress;
+    // Playback follows the active clock, even if a slow display skips frames.
+    // Starting a fresh anchor on resume excludes time in a hidden tab.
+    const start = performance.now();
+    let frame = 0;
+    let now = progress;
     const tick = (stamp: number) => {
       const before = now;
-      now += Math.min(0.1, (stamp - last) / 1000) * 12;
-      last = stamp;
+      now = progress + Math.max(0, stamp - start) * 0.012;
       if (now >= t.finish || reduced) {
         finish();
         return;
@@ -497,7 +501,6 @@ export default function Skyline() {
                         (t.arrival + 28) +
                         ' s · Step-free ' +
                         (t.last === null ? 'blocked' : t.last + ' s')}{' '}
-                    ›
                   </button>
                 </div>
               )}

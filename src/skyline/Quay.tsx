@@ -186,7 +186,7 @@ const Coast = memo(function Coast({ stage }: { stage: number }) {
     </>
   );
 });
-function Train({ shift, open }: { shift: number; open: boolean }) {
+const Train = memo(function Train({ shift, open }: { shift: number; open: boolean }) {
   return (
     <g transform={`translate(${shift} 0)`}>
       {[-312, -146, 20, 186].map((x, i) => (
@@ -224,8 +224,8 @@ function Train({ shift, open }: { shift: number; open: boolean }) {
       ))}
     </g>
   );
-}
-function Ferry({ offset, aboard }: { offset: number; aboard: number }) {
+});
+const Ferry = memo(function Ferry({ offset, aboard }: { offset: number; aboard: number }) {
   return (
     <g transform={`translate(${offset} 0)`}>
       <ellipse cx="881" cy="406" rx="169" ry="9" fill="#0f2d50" opacity=".62" />
@@ -278,7 +278,7 @@ function Ferry({ offset, aboard }: { offset: number; aboard: number }) {
       <path d="M738 403H996L1029 394" stroke="#98d6d9" strokeWidth="3" fill="none" />
     </g>
   );
-}
+});
 function pierHouse(x: number, y: number, w: number, color: string) {
   return (
     <g transform={`translate(${x} ${y})`}>

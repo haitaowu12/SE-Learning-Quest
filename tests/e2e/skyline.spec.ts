@@ -156,3 +156,17 @@ test('Skyline: the log survives hash navigation with denied storage', async ({ p
   await p.goto(path);
   await expect(button(p, 'Sign off shift')).toBeVisible();
 });
+
+test('Skyline: uninterrupted playback and replay reach the same result after a resize', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto(path);
+  for (const [index, width] of [1360, 390, 1360].entries()) {
+    await page.setViewportSize({ width, height: 844 });
+    if (index === 1) await button(page, 'Mute sound').click();
+    await button(page, index === 0 ? 'Run trip' : 'Replay trip').click();
+    await expect(button(page, 'Replay trip')).toBeVisible({ timeout: 35_000 });
+    await expect(page.locator('.sk-clock b')).toHaveText('67');
+    await expect(page.locator('.sk-strip strong')).toHaveText('4/6 aboard');
+    await expect(page.getByRole('status')).toContainText('7 s');
+  }
+});
