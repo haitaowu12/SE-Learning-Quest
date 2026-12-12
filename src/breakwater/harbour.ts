@@ -1,7 +1,7 @@
 import * as T from 'three';
 import { floatModel, island, reefModel, vessel, cargoVessel, headland } from './models.ts';
 import { ocean, sky } from './sea.ts';
-import { tower, haven, distance, radioPath, Watch } from './watch.ts';
+import { tower, haven, hornRange, probeLink, Watch } from './watch.ts';
 import type { Point } from './watch.ts';
 
 const lantern = '#ffd789',
@@ -46,6 +46,7 @@ export class Harbour {
   ferry = vessel(true);
   coaster = cargoVessel();
   packets: T.Mesh[] = [];
+  earshot = ring(hornRange, '#fee5fd', 0.9);
   range = ring(1, '#ffe4a3', 0.72);
   coastFoam = new T.Group();
   receiverLamp = new T.Mesh(
@@ -97,7 +98,7 @@ export class Harbour {
     this.scene.add(fill);
     this.scene.add(place(island(true), tower), place(island(false), haven));
     this.scene.add(headland(4));
-    this.field.add(this.range, this.hornWave);
+    this.field.add(this.range, this.hornWave, this.earshot);
     const coat = new T.Mesh(
       new T.CylinderGeometry(0.15, 0.17, 0.42, 7),
       new T.MeshStandardMaterial({ color: '#cb5736' }),
@@ -179,7 +180,7 @@ export class Harbour {
     this.posterCam.updateProjectionMatrix();
     const portrait = aspect < 0.86;
     this.angle = portrait ? -Math.PI / 2 : 0;
-    const span = portrait ? Math.max(24, 66 * aspect) : Math.max(59, 38 * aspect);
+    const span = portrait ? Math.max(30, 76 * aspect) : Math.max(59, (h < 490 ? 48 : 42) * aspect);
     this.chartCam.left = -span / 2;
     this.chartCam.right = span / 2;
     this.chartCam.top = span / aspect / 2;
@@ -272,19 +273,12 @@ export class Harbour {
       b.rotation.z = Math.sin(t + i) * 0.07;
     });
     const links = signal.edges.map(([a, b]) => [signal.nodes[a], signal.nodes[b]]);
-    const closest = signal.nodes
-      .slice(0, -1)
-      .filter((p, i) => signal.reached.has(i) && radioPath(p, s.boat, s.chart, s.traffic))
-      .sort((a, b) => distance(a, s.boat) - distance(b, s.boat))[0];
-    const preview =
-      closest && s.mode === 'playing' && s.nearestBuoy < 0 && s.buoys.length < s.chart.inventory;
-    if (preview) links.push([closest, s.boat]);
-    const workingStation =
-      closest ??
-      signal.nodes
-        .slice(0, -1)
-        .filter((_, i) => signal.reached.has(i))
-        .sort((a, b) => distance(a, s.boat) - distance(b, s.boat))[0];
+    const { source: workingStation, condition } = probeLink(signal, s.boat, s.chart, traffic);
+    const preview = !live && s.mode === 'playing' && s.nearestBuoy < 0 && s.buoys.length < s.chart.inventory;
+    if (preview) links.push([workingStation, s.boat]);
+    this.earshot.visible = !s.crewReady && s.mode === 'playing';
+    this.earshot.position.set(s.ferry.x, 0.05, s.ferry.z);
+    this.range.visible = !live && s.buoys.length < s.chart.inventory;
     this.range.position.set(workingStation.x, 0.09, workingStation.z);
     this.range.scale.setScalar(s.chart.range);
     this.packets.forEach((dot, i) => {
@@ -306,7 +300,7 @@ export class Harbour {
       l.frustumCulled = false;
       l.computeLineDistances();
       (l.material as T.LineDashedMaterial).color.set(
-        preview && i === links.length - 1 ? '#e1e2ff' : lantern,
+        preview && i === links.length - 1 ? condition === 'clear' ? '#c7f6ff' : '#ff907d' : lantern,
       );
     });
     this.sweeps.forEach((p, i) => {

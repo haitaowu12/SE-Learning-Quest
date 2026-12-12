@@ -33,7 +33,13 @@ test('three watches carry the warning to the ferry and require a night crew resp
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
+  // advanceTime drives the watch. Background animation frames must not add
+  // travel between keyboard events on slower software renderers.
+  const start = new Date('2026-06-01T00:00:00Z');
+  await page.clock.install({time: start});
   await page.goto('./');
+  await expect(page.getByRole('button', {name: 'Cast off'})).toBeEnabled();
+  await page.clock.pauseAt(new Date(start.getTime() + 60_000));
   await page.getByRole('button', { name: 'Cast off' }).click();
   const routes = [
     [
@@ -84,6 +90,7 @@ test('three watches carry the warning to the ferry and require a night crew resp
       await page.getByRole('button', { name: 'Return to port' }).click();
     } else await page.getByRole('button', { name: 'Sail the next watch' }).click();
   }
+  await page.clock.resume();
   await page.reload();
   await expect(page.getByRole('button', { name: 'Replay the night watch' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Floodgate drill' })).toBeVisible();

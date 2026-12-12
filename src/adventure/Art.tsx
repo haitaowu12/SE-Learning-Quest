@@ -1,4 +1,6 @@
 import type { Chapter, Place } from './model.ts';
+import { LanternHouse } from './LanternHouse.tsx';
+import type { nightWatch } from './night-watch.ts';
 import type { Person } from './story.ts';
 
 export function Icon({ name, className = '' }: { name: string; className?: string }) {
@@ -33,32 +35,70 @@ export function Portrait({ person }: { person: Person }) {
   </svg>;
 }
 
-function MountainHarbour({ place }: { place: Place }) {
+function MountainHarbour({ place, night }: { place: Place; night: boolean }) {
   return <>
-    <rect width="1200" height="700" fill={`url(#av-sky-${place})`}/>
-    <circle cx="870" cy="118" r="52" fill="#ffe1a0" opacity=".75"/>
-    <g fill="#f5f1d6" opacity=".7" className="av-clouds"><path d="M100 114q-20-26 10-31 5-31 37-15 23-13 39 9 40-3 40 22 18 15-10 23z"/><path d="M900 79q-20-30 14-34 9-35 37-19 23-8 37 19 43-3 39 26 12 10-1 15z"/></g>
-    <path d="M0 260 96 161 157 212 266 91 352 204 447 144 516 257 650 148 740 241 903 160 1049 234 1154 133 1200 164v200H0z" fill="#6b9494"/>
-    <path d="m266 91-48 83 46-25 29 25 8-14zM96 161l-39 68 39-28 21 12zM650 148l-43 68 43-26 25 20zM1154 133l-54 82 54-36 29 29z" fill="#d6e4d5"/>
-    <path d="M0 286Q86 218 197 267t154-15 231 48 220-49 243 8 155-29v120H0z" fill="#507b6e"/>
-    <rect y="320" width="1200" height="380" fill={`url(#av-water-${place})`}/>
-    <g stroke="#b7d7be" strokeWidth="3" opacity=".4" fill="none">{Array.from({ length: 16 }, (_, i) => <path key={i} d={`M${(i * 113) % 1150} ${360 + i * 17}q37 9 74 0t85 0`}/>)}</g>
-    <g>{[25, 98, 170, 910, 990, 1070, 1150].map((x, i) => <g key={x} transform={`translate(${x} ${250 + i % 2 * 25})`}><rect width="66" height="85" rx="2" fill={i % 2 ? '#d9c29b' : '#e1d4ad'}/><path d="M-8 0 31-32 75 0z" fill={i % 2 ? '#a1634b' : '#596e67'}/><path d="M10 21h11v17H10zM40 21h11v17H40zM27 57h15v28H27z" fill="#476866"/><path d="M1 50h63" stroke="#b1a282" strokeWidth="3"/></g>)}</g>
-    <g transform="translate(720 273)"><path d="m0 39 74-7-13 22H14z" fill="#304f58"/><path d="M31 32V-54L65 18H31" fill="#f2ddb2" stroke="#7c7756" strokeWidth="2"/></g>
+    <defs>
+      <linearGradient id="av-sky" x2="0" y2="1">
+        <stop stopColor={night ? '#181a4a' : '#5fbfe8'}/>
+        <stop offset=".4" stopColor={night ? '#62528b' : '#ffdb92'}/>
+      </linearGradient>
+      <linearGradient id="av-water" x2="0" y2="1"><stop stopColor={night ? '#47467c' : '#6fd5dc'}/><stop offset="1" stopColor="#204479"/></linearGradient>
+      <radialGradient id="av-sunlight"><stop stopColor="#ffefab" stopOpacity=".86"/><stop offset="1" stopColor="#ffd78a" stopOpacity="0"/></radialGradient>
+    </defs>
+    <rect width="1200" height="700" fill="url(#av-sky)"/>
+    {night && Array.from({ length: 52 }, (_, i) => <circle key={i} cx={(i*177)%1200} cy={(i*41)%215} r={i%3+1} fill="#fff2c7"/>)}
+    <g transform={place === 'workshop' ? 'translate(716 128)' : 'translate(917 94)'}>
+      {!night && <circle r="200" fill="url(#av-sunlight)"/>}
+      <circle r="56" fill="#fff7c5"/>
+      {night && <circle cx="23" cy="-12" r="48" fill="#252452"/>}
+    </g>
+    <g className="av-clouds" fill="#fff8e4" opacity={night ? .12 : .74}>
+      {[30,320,648,1050].map((x,i)=><path key={x} transform={`translate(${x} ${65+i%2*37})`} d="M-38 20h235q4-19-37-18-31-52-99-18Q20-8 16 6Z"/>)}
+    </g>
+    <g opacity={night ? .4 : 1}>
+      <path d="M0 240 118 120 186 197 306 65 447 190 518 142 609 225 753 154 874 230 1003 127 1060 186 1200 83v231H0z" fill="#7396bd"/>
+      {[118,306,518,753,1003].map((x,i)=><g key={x} transform={`translate(${x} ${[120,65,142,154,127][i]})`}>
+        <path d="M0 0-61 67-24 51-4 59 8 39 42 52Z" fill="#ffeeda"/>
+        <path d="M0 0 42 52 8 39-4 59Z" fill="#c6e1e4"/>
+      </g>)}
+      <path d="M0 289 65 232 143 248 282 198 473 292 589 276 718 223 811 227 946 245 1088 208 1200 235V320H0z" fill="#466584"/>
+      <g fill="#304764">{Array.from({length:72},(_,i)=><path key={i} transform={`translate(${i*17} ${261+(i*17)%31})`} d="M0-38-9-17H-5L-15 0H-9L-18 17H18L9 0H15L5-17H9Z"/>)}</g>
+    </g>
+    <rect y="302" width="1200" height="398" fill="url(#av-water)"/>
+    <g stroke="#c8fff2" strokeWidth="3" opacity=".52" fill="none">{Array.from({ length: 44 }, (_, i) => <path key={i} d={`M${(i * 113) % 1150} ${318 + i * 7}q37 5 74 0t85 0`}/>)}</g>
+    <g>{[5, 66, 133, 206, 341, 401, 469, 1020, 1090, 1151].map((x, i) => <g key={x} transform={`translate(${x} ${226 + i % 2 * 15})`}>
+      <rect width="65" height="80" fill={night ? '#3d3867' : i%2 ? '#f0ac72' : '#f6d394'}/>
+      <path d="M-7 0 31-35 72 0z" fill={i%2 ? '#ad5046' : '#344c70'}/>
+      <path d="M8 17h12v18H8zM38 17h12v18H38zM26 53h15v28H26z" fill={night ? '#ffcc65' : '#345073'}/>
+      <path d="M1 45h63" stroke="#ad7459" strokeWidth="3"/>
+    </g>)}</g>
+    <g transform="translate(742 259)"><path d="m0 39 74-7-13 22H14z" fill="#304f58"/><path d="M31 32V-54L65 18H31" fill="#f2ddb2" stroke="#7c7756" strokeWidth="2"/></g>
+    <path d="M490 110q12-8 24 1 11-15 23-12M539 137q8-7 15 1 6-10 18-8" stroke="#3f4d61" strokeWidth="4" strokeLinecap="round" fill="none"/>
   </>;
 }
-function PersonFigure({ x, y, color = '#b36542', earmuffs = false, raised = false }: { x: number; y: number; color?: string; earmuffs?: boolean; raised?: boolean }) {
-  return <g transform={`translate(${x} ${y})`}>
-    <ellipse cy="83" rx="30" ry="8" fill="#283e3e" opacity=".25"/>
-    <path d="m-14 48-4 32h14l6-29 7 29h14l-8-33z" fill="#354a55"/>
-    <path d="M-21 11q21-13 42 0l8 38h-56z" fill={color}/>
-    <path d={raised ? 'M-19 19-36-11l7-10M20 20l23-32' : 'M-19 21-34 45M20 20l15 27'} fill="none" stroke={color} strokeWidth="13" strokeLinecap="round"/>
-    <rect x="-5" y="-3" width="11" height="14" fill="#bd8b62"/>
-    <ellipse cy="-13" rx="15" ry="20" fill="#dbab7f"/>
-    <path d="M-18-14q-3-26 19-24 17-2 18 22l-16-8z" fill="#405055"/>
-    {earmuffs && <g fill="#d7ad55" stroke="#514d3e" strokeWidth="3"><path d="M-18-8v-12q17-25 37 0v12" fill="none"/><rect x="-23" y="-17" width="9" height="15" rx="3"/><rect x="14" y="-17" width="9" height="15" rx="3"/></g>}
+
+function PersonFigure({ x, y, color = '#c96437', earmuffs = false, raised = false, captain = false, scale = 1.35 }: {
+  x: number; y: number; color?: string; earmuffs?: boolean; raised?: boolean; captain?: boolean; scale?: number;
+}) {
+  return <g transform={`translate(${x} ${y}) scale(${scale})`} stroke="#293148" strokeWidth="2.6" strokeLinejoin="round">
+    <ellipse cy="83" rx="34" ry="7" fill="#392940" stroke="none" opacity=".35"/>
+    <path d="m-14 44-4 36h14l6-29 7 29h14l-8-36z" fill="#354a55"/>
+    <path d="M-7 0h13v15h-13z" fill="#c58460"/>
+    <path d="M-21 11-6 5 0 15 7 5 21 11 27 49h-54z" fill={color}/>
+    <path d="M-17 16v27M17 16v27M-21 36h42" stroke="#fbe2a1" strokeWidth="4"/>
+    <path d={raised ? 'M-19 19-36-11M20 20l23-32' : 'M-19 21-34 45M20 20l15 27'} fill="none" stroke={color} strokeWidth="13" strokeLinecap="round"/>
+    <g fill={captain ? '#bb7d57' : '#edb27e'}>
+      <circle cx={raised ? -36 : -34} cy={raised ? -14 : 47} r="6"/>
+      <circle cx={raised ? 44 : 36} cy={raised ? -14 : 48} r="6"/>
+      <ellipse cy="-13" rx="19" ry="21"/>
+    </g>
+    <path d="M-20-17q2-25 19-23 20-2 21 23l-16-8z" fill="#45323e"/>
+    <path d="M-11-13v3M2-13v3M-8-3l6 1" strokeLinecap="round"/>
+    {earmuffs && <g fill="#f2b952"><path d="M-18-8v-12q17-29 37 0v12" fill="none"/><rect x="-24" y="-18" width="9" height="17" rx="3"/><rect x="14" y="-18" width="10" height="17" rx="3"/></g>}
+    {captain && <g><path d="M-19-26Q-33-41-3-47T19-24Z" fill="#244b67"/><path d="M-23-26H18Q-8-13-23-26" fill="#d79f54"/><circle cy="-35" r="5" fill="#ffcf64"/></g>}
   </g>;
 }
+
 function Lantern({ x, y, lit = true, scale = 1, green = false }: { x: number; y: number; lit?: boolean; scale?: number; green?: boolean }) {
   return <g transform={`translate(${x} ${y}) scale(${scale})`}><path d="M-21-31q0-44 42 0" stroke="#a78b55" strokeWidth="5" fill="none"/>{lit && <circle r="85" fill={green ? '#90e8ac' : '#ffcf6a'} opacity=".12" className="av-lantern-glow"/>}<path d="m-27-31-9 73h72l-9-73z" fill="#c59d5c"/><path d="m-20-22-7 53h54l-7-53z" fill={lit ? green ? '#8ad899' : '#ffda88' : '#47645d'}/><path d="M-29-32h58M-37 43h74M-24-25v56M23-25v56" stroke="#605848" strokeWidth="7"/><path d="m0 30-10-9L0-9l11 30z" fill={lit ? green ? '#d7ffcc' : '#fff2c2' : '#748979'}/></g>;
 }
@@ -77,67 +117,96 @@ function Ferry({ held, complete }: { held: boolean; complete: boolean }) {
     <path d="m-135 48 21-51h70" fill="none" stroke="#7d7d61" strokeWidth="4"/>
   </g>;
 }
-export function SceneArt({ state, running }: { state: Chapter; running: boolean }) {
+function Winch({ working }: { working: boolean }) {
+  return <g transform="translate(335 447)">
+    <rect x="-52" y="-12" width="114" height="53" rx="5" fill="#52627b" stroke="#302c45" strokeWidth="6"/>
+    <g transform="translate(-22 -13)">
+      <g className={working ? 'av-spin' : ''}>
+        <circle r="41" fill="#7e91a7" stroke="#283549" strokeWidth="8"/>
+        <path d="M0-39v78M-39 0H39M-27-27l54 54M-27 27l54-54" stroke="#485775" strokeWidth="6"/>
+        <circle r="14" fill="#eac077" stroke="#29394a" strokeWidth="5"/>
+      </g>
+    </g>
+    <path d="M49 0 81-75" stroke="#202e53" strokeWidth="8"/>
+    <circle cx="81" cy="-75" r="11" fill="#b74231" stroke="#412d33" strokeWidth="4"/>
+  </g>;
+}
+
+type Night = ReturnType<typeof nightWatch>;
+
+function Bench({ state, night, running }: { state: Chapter; night: Night | null; running: boolean }) {
+  const report = night ?? state.trial;
+  const held = !!report?.acted;
+  const called = !!report?.noticed;
+  const lit = state.device === 'beacon';
+  const lightBlocked = night && lit && !night.clear;
+  return <>
+    <path d="M0 355H531L680 589H0Z" fill="url(#av-wood)" stroke="#ffcf84" strokeWidth="9"/>
+    <path d="M0 591H685V638H0Z" fill="#763e35"/>
+    <path d="M0 429H578M0 521H629M223 358l-19 235" fill="none" stroke="#a15035" strokeWidth="4"/>
+    <g transform="translate(150 281)">
+      <ellipse cy="144" rx="117" ry="22" fill="#4d2e44" opacity=".4"/>
+      <path d="M-26 90-37 141M26 90l11 51M57 28Q210 186 285 68" stroke="#503a45" strokeWidth="12" fill="none"/>
+      <rect x="-78" y="-106" width="156" height="205" rx="12" fill="#32547a" stroke="#e5af66" strokeWidth="8"/>
+      <circle cy="-46" r="37" fill={report ? '#8fffc2' : '#52617a'} stroke="#f2cf87" strokeWidth="5"/>
+      {report && <path d="m-17-44 10 12 23-26" stroke="#185450" strokeWidth="7" fill="none" strokeLinecap="round"/>}
+      <path d="M-43 10h86M-43 33h86M-43 56h86" stroke="#191f36" strokeWidth="11" strokeLinecap="round"/>
+    </g>
+    {lit ? <Lantern x={411} y={335} scale={2} lit={!!report}/>
+      : state.device === 'bell' ? <g transform="translate(412 345)"><path d="M-75 68V-107H80V68M-89-107H95" fill="none" stroke="#663e30" strokeWidth="17"/><path d="M-19-91h44l23 109h-90z" fill="#ecae4f"/><path d="M-50 20h108" stroke="#ffce6d" strokeWidth="13"/>{report && <path d="M-94-64q-27 36 0 60M102-64q27 36 0 60" stroke="#fff7a1" strokeWidth="7" fill="none" className="av-sound-waves"/>}</g>
+        : !night && <PersonFigure x={410} y={318} color="#e79b43" raised={called}/>}
+    <g className={night && !night.clear ? 'av-stack' : 'av-stack av-stack-moved'} opacity={night ? 1 : 0}>
+      {[0,1].map(i=><g key={i} transform={`translate(530 ${246+i*125})`} stroke="#63384d" strokeWidth="6">
+        <path d="M0 0h140v125H0Z" fill="#b6653f"/>
+        <path d="M10 9h120v106H10ZM10 9l120 106M10 115 130 9" stroke="#eeba69" fill="none" strokeWidth="9"/>
+      </g>)}
+    </g>
+    {night?.staffed && <PersonFigure x={lit ? 299 : 739} y={lit ? 332 : 405} color="#e79b43" raised={called}/>}
+    {report && (called || lightBlocked) && <path className="av-ray" d={lightBlocked ? 'M477 335L530 338' : night && !lit ? 'M772 341L831 367' : 'M477 301L831 367'} stroke="#ffef81" strokeWidth="8" strokeDasharray="22 14" fill="none"/>}
+    {night && !lit && !night.staffed && <path d="M322 430l31-91 49-25q-53-98 6-103 57 7 10 103l55 25 29 91Z" stroke="#fff6e1" fill="#3e4567" fillOpacity=".6" strokeWidth="6" strokeDasharray="9 9"/>}
+    <PersonFigure x={862} y={403} earmuffs raised={held}/>
+    <PersonFigure x={990} y={387} color="#456c91" earmuffs raised={held}/>
+    <PersonFigure x={1117} y={432} color="#2b647e" captain raised={held}/>
+    {report && <ResponseMark held={held} noticed={called}/>}
+    {running && <g className="av-message-sparks" fill="#fff8b4"><circle cx="238" cy="245" r="9"/><circle cx="275" cy="274" r="7"/><circle cx="314" cy="307" r="6"/></g>}
+  </>;
+}
+
+function ResponseMark({ held, noticed }: { held: boolean; noticed: boolean }) {
+  return <g transform="translate(908 241)" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M-57-46H57Q74-46 74-24V28Q74 46 57 46H10L-19 78V46H-57Q-74 46-74 28V-24Q-74-46-57-46" fill="#fff9dc" stroke="#382e49"/>
+    {held ? <path d="m-27 0 17 21 37-43" fill="none" stroke="#354986" strokeWidth="12"/>
+      : noticed ? <g stroke="#89412f" fill="none"><path d="M-47 0Q-18-35 10 0-18 35-47 0"/><circle cx="-19" r="7"/><path d="M26-14q8-18 20-4t-9 20v6M37 24v1"/></g>
+        : <path d="M-24-24l48 48M-24 24l48-48" stroke="#98292b" strokeWidth="11"/>}
+  </g>;
+}
+
+export function SceneArt({ state, running, night = null }: { state: Chapter; running: boolean; night?: Night | null }) {
   const p = state.place;
-  const held = !!state.trial?.acted;
   return <svg className={`av-scene-art ${running ? 'av-is-running' : ''}`} viewBox="0 0 1200 700" aria-hidden="true">
     <defs>
-      <linearGradient id={`av-sky-${p}`} x2="0" y2="1"><stop stopColor="#a9c5c0"/><stop offset="1" stopColor="#eddfb4"/></linearGradient>
-      <linearGradient id={`av-water-${p}`} x2="0" y2="1"><stop stopColor="#719f98"/><stop offset="1" stopColor="#315f66"/></linearGradient>
-      <linearGradient id="av-wall" x2="1" y2="1"><stop stopColor="#4b5148"/><stop offset="1" stopColor="#243e40"/></linearGradient>
-      <linearGradient id="av-wood" x2="0" y2="1"><stop stopColor="#b2895c"/><stop offset="1" stopColor="#725c46"/></linearGradient>
+      <linearGradient id="av-wood" x2="0" y2="1"><stop stopColor="#edb86b"/><stop offset="1" stopColor="#ad5945"/></linearGradient>
+      <linearGradient id="av-deck" x2="0" y2="1"><stop stopColor={night ? '#4c4668' : '#ce8a59'}/><stop offset="1" stopColor={night ? '#2b2544' : '#84514a'}/></linearGradient>
     </defs>
-    <MountainHarbour place={p}/>
-    {p === 'workshop' ? <>
-      <path fill="url(#av-wall)" fillRule="evenodd" d="M0 0H1200V700H0z M90 335V150Q230-35 376 150v185z"/>
-      <path d="M74 349V148Q230-63 391 148v201H74M231 34v305M80 222h300" fill="none" stroke="#b49d72" strokeWidth="18"/>
-      <path d="M0 552H1200V700H0" fill="#554d41"/>
-      {[0, 180, 410, 690, 970, 1200].map((x, i) => <path key={x} d={`M${x} 552 ${x + (i - 2) * 40} 700`} stroke="#8a7352" strokeWidth="3"/>)}
-      <path d="M0 0H1200L1135 55H64z" fill="#745e44"/>
-      <path d="M40 0v550M1170 0v550M414 0v550" stroke="#6b5e49" strokeWidth="27"/>
-      <g transform="translate(963 151)"><rect width="161" height="322" fill="#554b3c" stroke="#867052" strokeWidth="9"/>{[87, 182, 275].map((y, i) => <g key={y}><path d={`M0 ${y}h161`} stroke="#ac9369" strokeWidth="9"/>{[16, 42, 70, 100, 126].map((x, j) => <rect key={x} x={x} y={y - 58 - j % 2 * 17} width="20" height={53 + j % 2 * 17} rx="2" fill={['#8d7054', '#3e7777', '#b8975a', '#895347'][(i + j) % 4]}/>)}</g>)}</g>
-      <path d="M467 163h288v189H467z" fill="#cfbd8c" stroke="#997e53" strokeWidth="9"/>
-      <path d="M485 286q40-89 111-54t85-41M510 188l12 36M598 322l7-50M695 281l22 32" fill="none" stroke="#7d977b" strokeWidth="5"/>
-      <g fill="#d1a45f">{[[513, 278], [577, 231], [643, 249], [701, 194]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="7"/>)}</g>
-      <path d="M231 458h765l139 137H153z" fill="url(#av-wood)" stroke="#c3a16b" strokeWidth="8"/>
-      <path d="M153 595h982v44H153zM201 639v61M1082 639v61" fill="#634f39"/>
-      <path d="M300 468 265 589M470 468l-8 121M645 468l22 121M821 468l52 121M991 468l71 121" stroke="#8e714e" strokeWidth="3"/>
-      <Lantern x={350} y={400} scale={1.3} green/>
-      <path d="m670 394 35 47-17 76-39-47z" fill="#82c6c4" stroke="#d0e7d2" strokeWidth="4"/>
-      <path d="m670 394 3 77 15 46M649 470l24 1 32-30" fill="none" stroke="#e0f2d9" strokeWidth="3"/>
-      <ellipse cx="678" cy="520" rx="61" ry="12" fill="#193c3d" opacity=".4"/>
-      <path d="m837 463 90 9 61 74-100-10-80-31z" fill="#cbbb90" stroke="#e6d1a1" strokeWidth="5"/>
-      <path d="m881 481 13 45M917 489l31 35M841 485l29 8M853 495l26 7" stroke="#8d8062" strokeWidth="3"/>
-      <g transform="translate(123 449)"><rect x="-44" y="40" width="88" height="66" rx="20" fill="#bc9a60"/><rect x="-40" y="-8" width="80" height="57" rx="18" fill="#dec48b"/><rect x="-32" y="4" width="64" height="29" rx="9" fill="#234546"/><ellipse cx="-15" cy="18" rx="6" ry="8" fill="#a3e5d6"/><ellipse cx="15" cy="18" rx="6" ry="8" fill="#a3e5d6"/><path d="M0-8v-21M-45 63l-25 9M45 61l25-14" stroke="#b69b69" strokeWidth="7" strokeLinecap="round"/><circle cy="-30" r="6" fill="#e5bc65"/><circle cy="75" r="13" fill="#3b5650"/><circle cx="-25" cy="115" r="13" fill="#314647"/><circle cx="25" cy="115" r="13" fill="#314647"/></g>
-      <g fill="#d9bc7b" opacity=".45">{Array.from({ length: 18 }, (_, i) => <circle key={i} cx={490 + i * 37 % 350} cy={56 + i * 71 % 290} r={i % 3 + 1}/>)}</g>
-    </> : p === 'quay' ? <>
-      <path d="M0 408h602l59 292H0z" fill="#bba47a"/>
-      <path d="m0 476 604-25M0 541l620-34M0 617l639-47M126 410l-52 290M292 410l19 290M471 410l91 290" stroke="#9a8a66" strokeWidth="4"/>
-      <path d="M0 390h598v24H0z" fill="#dccca1"/>
-      <Ferry held={held} complete={state.complete}/>
-      <path d="m483 546 214-65 22 28-208 91z" fill="#987447" stroke="#d0b47f" strokeWidth="5"/>
-      <g transform="translate(174 280)"><path d="M-61 136V-18h129v154M-72-19H81" fill="none" stroke="#736852" strokeWidth="15"/><path d="M-17 5h42l11 57h-65z" fill="#d9bb71"/><path d="M-7 7q7-31 21 0M-37 65h80" stroke="#7b6c46" strokeWidth="6" fill="none"/><circle cx="2" cy="117" r="12" fill="#9bd194" stroke="#e6d9a2" strokeWidth="4"/>{running && <g className="av-sound-waves" stroke="#ecc66d" strokeWidth="6" fill="none"><path d="M-58 13q-25 22 0 46M68 13q25 22 0 46"/><path d="M-85 4q-35 33 0 67M95 4q35 33 0 67"/></g>}</g>
-      <g transform="translate(375 430)"><rect x="-52" y="-12" width="114" height="53" rx="5" fill="#596967"/><circle cx="-25" cy="-15" r="32" fill="#778c7b" stroke="#485c58" strokeWidth="7"/><circle cx="-25" cy="-15" r="12" fill="#c2b681"/><path d="M-25-46v62M-55-15H5" stroke="#485c58" strokeWidth="5"/><path d="M49 0 84-65" stroke="#76847a" strokeWidth="8"/></g>
-      <g className={running ? 'av-working' : ''}><PersonFigure x={472} y={405} earmuffs/><PersonFigure x={398} y={326} color="#627871" earmuffs/></g>
-      <PersonFigure x={706} y={477} color="#36717a" raised={held}/>
-      <g transform="translate(70 600)"><rect width="85" height="77" fill="#94724b" stroke="#c3a473" strokeWidth="5"/><path d="M0 0l85 77M85 0 0 77" stroke="#c3a473" strokeWidth="5"/></g>
-      <path d="M860 666V582M1151 650v-88M846 592l320-14" stroke="#9c8b62" strokeWidth="9"/>
-    </> : <>
-      <Ferry held={held} complete={state.complete}/>
-      <path d="M0 555 671 514 1200 660v40H0z" fill="#9a8967"/>
-      <path d="M92 368h550l140 235H0z" fill="url(#av-wood)" stroke="#c3a576" strokeWidth="8"/>
-      <path d="M0 603h784v40H0z" fill="#61513e"/>
-      <g transform="translate(194 283)"><rect x="-72" y="-90" width="144" height="189" rx="10" fill="#426d68" stroke="#c1ad79" strokeWidth="7"/><circle cy="-38" r="26" fill={running || state.trial ? '#bde0a0' : '#678d79'} stroke="#dbc394" strokeWidth="5"/><path d="M-43 10h86M-43 28h86M-43 46h86" stroke="#213f3e" strokeWidth="8"/><path d="m-26 90-5 61M26 90l5 61" stroke="#dcc293" strokeWidth="8"/></g>
-      {state.device === 'beacon' ? <Lantern x={448} y={358} scale={1.65} lit={running || !!state.trial}/>
-        : state.device === 'bell' ? <g transform="translate(437 356)"><path d="M-62 67V-87H68V67M-79-87H84" fill="none" stroke="#6f6246" strokeWidth="15"/><path d="M-19-62h44l18 89h-79z" fill="#ceb06a"/><path d="M-48 31h102" stroke="#e2cb89" strokeWidth="10"/>{running && <path d="M-79-49q-27 36 0 60M85-49q27 36 0 60" stroke="#f6d786" strokeWidth="5" fill="none" className="av-sound-waves"/>}</g>
-          : <PersonFigure x={453} y={344} color="#c19350" raised={!!state.trial?.noticed || running}/>}
-      <PersonFigure x={841} y={452} color="#bd7851" earmuffs raised={held}/>
-      <PersonFigure x={934} y={428} color="#597568" earmuffs raised={held}/>
-      <PersonFigure x={1096} y={473} color="#2e6e77" raised={held}/>
-      <g transform="translate(526 493)"><path d="M0 0h102l28 58H-13z" fill="#e1ce9a"/><path d="M13 15h67M17 29h58M23 42h40" stroke="#9f8b60" strokeWidth="3"/></g>
-      {running && <g className="av-message-sparks" fill="#ffe5a6"><circle cx="285" cy="245" r="8"/><circle cx="338" cy="274" r="6"/><circle cx="394" cy="307" r="5"/></g>}
-      {held && <g transform="translate(872 316)"><circle r="31" fill="#e4e8bd"/><path d="m-16 0 11 11 23-25" fill="none" stroke="#376b57" strokeWidth="6" strokeLinecap="round"/></g>}
+    <MountainHarbour place={p} night={!!night}/>
+    {p === 'workshop' ? <LanternHouse clues={state.clues}/> : <>
+      <g transform="translate(-20 -20) scale(1 .77)">
+        <Ferry held={p === 'bench' && !!(night ?? state.trial)?.acted} complete={state.complete}/>
+      </g>
+      <path d="M0 363 1200 439V700H0Z" fill="url(#av-deck)" stroke="#f4cb86" strokeWidth="10"/>
+      <path d="M0 418 1200 501M0 511 1200 574M0 612 1200 673M154 378 52 700M530 402 519 700M878 422 962 700M1116 432 1212 661" stroke="#582b40" strokeWidth="4" opacity=".68"/>
+      {p === 'quay' ? <>
+        <g transform="translate(158 284)">
+          <path d="M-89 143V-54h173v197M-103-54H97" fill="none" stroke="#633d36" strokeWidth="19"/>
+          <path d="M-26-46h51l25 93h-98z" fill="#f6bd48" stroke="#8d5028" strokeWidth="5"/>
+          <path d="M-48 45H50" stroke="#ffdb79" strokeWidth="14"/>
+          <circle cy="108" r="24" fill={state.observed ? '#87ffc0' : '#566578'} stroke="#f7d698" strokeWidth="8"/>
+          {state.observed && <path d="M-71-20q-24 33 0 65M70-20q24 33 0 65M-112-39q-41 49 0 105M106-39q41 49 0 105" stroke="#fff694" strokeWidth="7" fill="none" className="av-sound-waves"/>}
+        </g>
+        <Winch working={running}/>
+        <g className={running ? 'av-working' : ''}><PersonFigure x={479} y={375} earmuffs/><PersonFigure x={604} y={350} color="#485f88" earmuffs/></g>
+        <PersonFigure x={932} y={372} color="#235a74" captain scale={1.85}/>
+      </> : <Bench state={state} night={night} running={running}/>}
     </>}
-    <rect width="1200" height="700" fill="none" stroke="#eddeb3" strokeWidth="3" opacity=".25"/>
   </svg>;
 }

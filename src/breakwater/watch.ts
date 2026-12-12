@@ -71,6 +71,18 @@ export const crossings: Crossing[] = [
   },
 ];
 export const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z);
+export const replySeconds = 2;
+export const hornRange = 6.2;
+
+// Both the live watch and chart-room tests use these paths and the same visibility rules.
+export function ferryAt(chart: Crossing, elapsed: number) {
+  const t = Math.min(1, elapsed / chart.seconds);
+  return { x: 19 + 1.4 * Math.sin(t * Math.PI * 2), z: 3 + 7 * t };
+}
+export function trafficAt(level: number, elapsed: number): Reef | undefined {
+  if (level === 0) return undefined;
+  return { x: 13.5, z: -1 + Math.sin(elapsed * 0.11) * 10, radius: 1.6, height: 2.1 };
+}
 export function radioPath(a: Point, b: Point, chart: Crossing, traffic?: Reef) {
   if (distance(a, b) > chart.range) return false;
   const dx = b.x - a.x,
@@ -101,6 +113,21 @@ export function traceRadio(buoys: Point[], ferry: Point, chart: Crossing, traffi
   }
   return { nodes, reached, edges, received: reached.has(nodes.length - 1) };
 }
+// Prefer a viable path to a closer transmitter behind a reef. Only diagnose
+// the coaster if removing it would restore this link, never a reef-blocked one.
+export function probeLink(signal: ReturnType<typeof traceRadio>, target: Point, chart: Crossing, traffic?: Reef) {
+  const sources = [...signal.reached]
+    .filter((n) => n < signal.nodes.length - 1)
+    .map((n) => ({ n, source: signal.nodes[n], gap: distance(signal.nodes[n], target) }))
+    .sort((a, b) => a.gap - b.gap);
+  const clear = sources.find(({ source }) => radioPath(source, target, chart, traffic));
+  if (clear) return { ...clear, condition: 'clear' as const };
+  const shadow = traffic && sources.find(({ source }) => radioPath(source, target, chart));
+  if (shadow) return { ...shadow, condition: 'coaster' as const };
+  const nearest = sources[0];
+  return { ...nearest, condition: nearest.gap > chart.range ? 'range' as const : 'reef' as const };
+}
+
 export class Watch {
   level: number;
   mode: Mode = 'title';
@@ -129,8 +156,7 @@ export class Watch {
     return crossings[this.level];
   }
   get traffic(): Reef | undefined {
-    if (this.level === 0) return undefined;
-    return { x: 13.5, z: -1 + Math.sin(this.elapsed * 0.11) * 10, radius: 1.6, height: 2.1 };
+    return trafficAt(this.level, this.elapsed);
   }
   get signal() {
     return traceRadio(this.buoys, this.ferry, this.chart, this.traffic);
@@ -154,6 +180,7 @@ export class Watch {
     const nearby = this.nearestBuoy;
     if (nearby >= 0) {
       this.buoys.splice(nearby, 1);
+      if (!this.signal.received) this.confirmation = 0;
       this.say('Buoy recovered');
       return;
     }
@@ -168,19 +195,16 @@ export class Watch {
       this.say('Buoy on air');
       return;
     }
-    const sources = [...signal.reached]
-      .filter((index) => index <= this.buoys.length)
-      .map((index) => signal.nodes[index]);
-    if (sources.some((source) => radioPath(source, this.boat, this.chart)))
-      this.say('Buoy offline. The coaster blocks a clear radio path.');
-    else if (sources.some((source) => distance(source, this.boat) <= this.chart.range))
+    const { condition } = probeLink(signal, this.boat, this.chart, this.traffic);
+    if (condition === 'coaster') this.say('Buoy offline. The coaster blocks a clear radio path.');
+    else if (condition === 'reef')
       this.say('Buoy offline. A reef blocks the link. Move it around the rock.');
     else this.say('Buoy offline. Move it closer to the last transmitter on air.');
   }
   horn() {
     if (this.mode !== 'playing' || this.hornCooldown > 0) return false;
     this.hornCooldown = 1.6;
-    if (distance(this.boat, this.ferry) > 6.2) this.say('No reply. Sound the horn alongside the ferry.');
+    if (distance(this.boat, this.ferry) > hornRange) this.say('No reply. Sound the horn alongside the ferry.');
     else {
       if (!this.crewReady) this.calledAt = this.elapsed;
       this.crewReady = true;
@@ -211,7 +235,9 @@ export class Watch {
       return;
     }
     if (this.mode !== 'playing') return;
+    dt = Math.min(dt, this.timeLeft);
     this.elapsed += dt;
+    let skipped = false;
     this.hornCooldown = Math.max(0, this.hornCooldown - dt);
     this.bumpCooldown = Math.max(0, this.bumpCooldown - dt);
     const strength = Math.max(1, Math.hypot(steer.x, steer.z)),
@@ -244,7 +270,8 @@ export class Watch {
       this.boat.z = r.z + nz * safe;
       if (this.bumpCooldown <= 0 && Math.hypot(this.velocity.x, this.velocity.z) > 2) {
         this.bumps++;
-        this.elapsed += 2;
+        this.elapsed = Math.min(this.chart.seconds, this.elapsed + 2);
+        skipped = true;
         this.bumpCooldown = 2;
         this.say(
           r === traffic ? 'Give the coaster room · 2 seconds lost' : 'Grounded on rock · 2 seconds lost',
@@ -253,8 +280,7 @@ export class Watch {
       this.velocity = { x: 0, z: 0 };
     }
     const t = Math.min(1, this.elapsed / this.chart.seconds);
-    this.ferry.z = 3 + 7 * t;
-    this.ferry.x = 19 + Math.sin(t * Math.PI * 2) * 1.4;
+    this.ferry = ferryAt(this.chart, this.elapsed);
     this.ferryHeading = Math.atan2(1.4 * Math.PI * 2 * Math.cos(t * Math.PI * 2), -7);
     const signal = this.signal;
     if (signal.reached.size > 1) this.firstRelayAt ??= this.elapsed;
@@ -263,8 +289,10 @@ export class Watch {
       this.level === 1 && this.trafficObstructedAt === null && this.buoys.length > 1 &&
       traceRadio(this.buoys, this.ferry, this.chart).received
     ) this.trafficObstructedAt = this.elapsed;
-    this.confirmation = signal.received && this.crewReady ? this.confirmation + dt : 0;
-    if (this.confirmation >= 2) this.mode = 'returning';
+    // A collision advances the watch by two unobserved seconds. Reacquire
+    // rather than counting across a gap in the delivery record.
+    this.confirmation = !skipped && signal.received && this.crewReady ? this.confirmation + dt : 0;
+    if (this.confirmation >= replySeconds - 1e-9) this.mode = 'returning';
     else if (this.timeLeft <= 0) this.mode = 'lost';
   }
 }

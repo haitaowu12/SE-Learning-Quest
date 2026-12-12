@@ -1,15 +1,17 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import episodeCatalogData from '../data/episodes.json' with { type: 'json' };
 import coffeeLabCourseData from '../data/coffee-lab-course.json' with { type: 'json' };
 import { coffeeLabJourney } from '../data/coffee-lab-journey.ts';
 import { assetUrl } from '../data/assetManifest.ts';
 import { examManifests } from '../data/exams.ts';
+import { CoffeePractice } from './CoffeePractice.tsx';
+import { MorningRush } from './MorningRush.tsx';
 import { veeModel } from '../data/veeModel.ts';
 import { CoffeeLabProgressManager } from '../game/CoffeeLabProgressManager.ts';
 import { GameManager } from '../game/GameManager.ts';
 import { LearnerProgressManager } from '../game/LearnerProgressManager.ts';
 import { LevelManager } from '../game/LevelManager.ts';
-import { METRIC_KEYS } from '../game/metricUtils.ts';
+import { METRIC_KEYS, applyMetricDelta } from '../game/metricUtils.ts';
 import { validateContent } from '../utils/contentValidation.ts';
 import type { CSSProperties } from 'react';
 import type {
@@ -20,7 +22,6 @@ import type {
   CoffeeLabCourse,
   CoffeeLabProgressState,
   CoffeeLabUnit,
-  DecisionOption,
   EpisodeCatalog,
   ExamManifest,
   ExamResult,
@@ -35,11 +36,10 @@ type View =
   | { name: 'coffee' }
   | { name: 'rail-title' }
   | { name: 'rail-map' }
-  | { name: 'mission'; chapterId: string }
-  | { name: 'debrief'; chapterId: string }
+  | { name: 'mission'; chapterId: string; session: GameManager }
+  | { name: 'debrief'; chapterId: string; replay?: ChapterResult }
   | { name: 'exam'; examId: string };
 
-type PracticeStatus = 'idle' | 'ready' | 'saved';
 type CheatSheetTab = 'terms' | 'concepts' | 'references' | 'deliverables' | 'processes';
 type ProjectTone = 'baseline' | 'excellent' | 'stable' | 'fragile' | 'risk';
 
@@ -103,31 +103,6 @@ function deltaTone(key: MetricKey, value: number | undefined): 'good' | 'bad' | 
   return value > 0 ? 'good' : 'bad';
 }
 
-function optionTone(option: DecisionOption): 'good' | 'bad' | 'mixed' {
-  const score = METRIC_KEYS.reduce((total, key) => {
-    const value = option.consequence.metrics[key] ?? 0;
-    const tone = deltaTone(key, value);
-    if (tone === 'good') return total + Math.abs(value || 1);
-    if (tone === 'bad') return total - Math.abs(value || 1);
-    return total;
-  }, 0);
-  if (score >= 7) return 'good';
-  if (score <= -7) return 'bad';
-  return 'mixed';
-}
-
-function summarizeTradeoff(option: DecisionOption): string {
-  const positives = METRIC_KEYS
-    .filter((key) => deltaTone(key, option.consequence.metrics[key]) === 'good')
-    .map((key) => metricLabels[key]);
-  const risks = METRIC_KEYS
-    .filter((key) => deltaTone(key, option.consequence.metrics[key]) === 'bad')
-    .map((key) => key === 'risk_exposure' ? 'risk exposure' : metricLabels[key]);
-  const protects = positives.length > 0 ? positives.slice(0, 2).join(', ') : 'decision clarity';
-  const watch = risks.length > 0 ? risks.slice(0, 2).join(', ') : 'follow-through';
-  return `Protects ${protects}. Watch ${watch}.`;
-}
-
 function uniqueBy<T>(items: T[], getKey: (item: T) => string): T[] {
   const seen = new Set<string>();
   return items.filter((item) => {
@@ -155,7 +130,7 @@ function latestCompletedEntry(entries: ChapterEntry[]): ChapterEntry | undefined
 }
 
 function nextOpenEntry(entries: ChapterEntry[]): ChapterEntry | undefined {
-  return entries.find((entry) => entry.unlocked && !entry.completed) ?? entries.find((entry) => entry.active);
+  return entries.find((entry) => entry.unlocked && !entry.completed);
 }
 
 function describeProjectStatus(state: CampaignState, entries: ChapterEntry[]): { label: string; tone: ProjectTone; summary: string } {
@@ -246,6 +221,7 @@ function AuthorLink({ variant = 'compact' }: { variant?: 'compact' | 'footer' })
 export function GameOverlay() {
   const [view, setView] = useState<View>({ name: 'episodes' });
   const [, refresh] = useRefresh();
+  const [memoryOnly, setMemoryOnly] = useState(gameManager.memoryOnly);
   const validationIssues = useMemo(() => validateContent(), []);
   const routeKey = view.name === 'mission' || view.name === 'debrief'
     ? `${view.name}:${view.chapterId}`
@@ -258,6 +234,7 @@ export function GameOverlay() {
       console.warn('SE Learning Quest content validation issues', validationIssues);
     }
     LearnerProgressManager.migrate(course, gameManager.getState());
+    if (LearnerProgressManager.memoryOnly) setMemoryOnly(true);
   }, [validationIssues]);
 
   useEffect(() => {
@@ -280,6 +257,9 @@ export function GameOverlay() {
 
   return (
     <div className="quest-app" data-view={view.name}>
+      {(memoryOnly || LearnerProgressManager.memoryOnly || CoffeeLabProgressManager.memoryOnly || gameManager.memoryOnly) && (
+        <div className="validation-ribbon" role="status">Browser storage unavailable. Some progress lives only in this tab until you reload.</div>
+      )}
       {validationIssues.length > 0 && (
         <div className="validation-ribbon">
           Content validation found {validationIssues.length} issue{validationIssues.length === 1 ? '' : 's'}.
@@ -289,8 +269,8 @@ export function GameOverlay() {
       {view.name === 'coffee' && <CoffeeLabScreen navigate={navigate} />}
       {view.name === 'rail-title' && <RailTitleScreen navigate={navigate} />}
       {view.name === 'rail-map' && <RailMapScreen navigate={navigate} />}
-      {view.name === 'mission' && <MissionScreen chapterId={view.chapterId} navigate={navigate} />}
-      {view.name === 'debrief' && <DebriefScreen chapterId={view.chapterId} navigate={navigate} />}
+      {view.name === 'mission' && <MissionScreen session={view.session} chapterId={view.chapterId} navigate={navigate} />}
+      {view.name === 'debrief' && <DebriefScreen replay={view.replay} chapterId={view.chapterId} navigate={navigate} />}
       {view.name === 'exam' && <ExamScreen examId={view.examId} navigate={navigate} />}
     </div>
   );
@@ -304,22 +284,15 @@ function EpisodeSelectScreen({ navigate }: { navigate: (view: View) => void }) {
 
   return (
     <main className="quest-scroll">
-      <section className="platform-stage">
-        <div className="platform-copy">
-          <h1>{catalog.platformTitle}</h1>
-          <p>{catalog.platformSubtitle}</p>
-          <div className="quest-actions">
-            <a className="quest-button primary" href="#asterfall">Play Asterfall RPG</a>
-            <button className="quest-button primary" onClick={() => navigate({ name: 'coffee' })}>Start Coffee Lab</button>
-            <AuthorLink />
-            <button className="quest-button secondary" onClick={() => navigate({ name: 'rail-title' })}>Enter Rail Quest</button>
-          </div>
-        </div>
-        <div className="platform-art">
-          <ResponsiveImage path="assets/learning-quest/platform-hero.webp" alt="Systems engineering quest path across coffee and rail scenarios" />
-        </div>
-      </section>
-
+      <header className="labs-intro">
+        <h1>{catalog.platformTitle}</h1>
+        <nav aria-label="Other games">
+          <a href="#skyline">Skyline</a>
+          <a href="#breakwater">Breakwater</a>
+          <a href="#adventure">Story</a>
+          <a href="#classic">Play Asterfall RPG</a>
+        </nav>
+      </header>
       <section className="path-grid" aria-label="Learning episodes">
         {catalog.episodes.map((episode) => {
           const isCoffee = episode.id === 'ep1-coffee-lab';
@@ -331,18 +304,19 @@ function EpisodeSelectScreen({ navigate }: { navigate: (view: View) => void }) {
             : (ep2State.completedChapterIds.length / levelManager.getManifest('ep2-rail-quest').chapters.length) * 100;
           return (
             <article className="episode-panel" key={episode.id}>
-              <ResponsiveImage path={episode.heroImage} alt="" />
+              <ResponsiveImage path={isCoffee ? 'assets/coffee-lab/choose.webp' : episode.heroImage} alt="" />
               <div className="episode-panel-copy">
                 <span className="quest-kicker">{episode.code} / {episode.difficulty}</span>
                 <h2>{episode.title}</h2>
-                <p>{episode.subtitle}</p>
+                <p>{isCoffee ? 'Six people, one brewer, four minutes. Find out why faster coffee can still make people late.' : 'The sponsor wants a plan by Friday. Set the scope, face the consequences and replay decisions from the same starting point.'}</p>
                 <div className="progress-track" aria-label={`${episode.title} progress`}>
                   <span style={{ width: `${pct}%` }} />
                 </div>
                 <strong>{progressText}</strong>
-                <p>{episode.bestFor}</p>
+
                 <details>
                   <summary>What you will practice</summary>
+                  <p>{episode.subtitle} {episode.bestFor}</p>
                   <ul>
                     {episode.outcomes.slice(0, 4).map((outcome) => <li key={outcome}>{outcome}</li>)}
                   </ul>
@@ -357,15 +331,16 @@ function EpisodeSelectScreen({ navigate }: { navigate: (view: View) => void }) {
           );
         })}
       </section>
+      <footer className="labs-footer"><p>{catalog.platformSubtitle}</p><AuthorLink variant="footer"/></footer>
     </main>
   );
 }
 
 function CoffeeLabScreen({ navigate }: { navigate: (view: View) => void }) {
   const [progress, setProgress] = useState(() => CoffeeLabProgressManager.load(course));
-  const [practiceStatus, setPracticeStatus] = useState<PracticeStatus>('idle');
+  const [practiceReady, setPracticeReady] = useState(false);
   const [microCorrect, setMicroCorrect] = useState(false);
-  const [artifactNote, setArtifactNote] = useState(progress.artifactNotes[progress.currentUnitId] ?? '');
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [cheatSheetOpen, setCheatSheetOpen] = useState(false);
   const unit = findCoffeeUnit(progress);
   const journey = coffeeLabJourney[unit.id];
@@ -373,21 +348,33 @@ function CoffeeLabScreen({ navigate }: { navigate: (view: View) => void }) {
   const completion = Math.round((progress.completedUnitIds.length / course.units.length) * 100);
   const previous = previousCoffeeUnit(unit);
   const next = nextCoffeeUnit(unit);
-  const ready = complete || (practiceStatus === 'ready' && microCorrect && artifactNote.trim().length >= 24);
-
+  const artifactNote = drafts[unit.id] ?? progress.artifactNotes[unit.id] ?? '';
+  const changed = artifactNote.trim() !== (progress.artifactNotes[unit.id] ?? '');
+  const ready = practiceReady && microCorrect && artifactNote.trim().length >= 24 && changed;
   useEffect(() => {
-    setPracticeStatus(progress.completedUnitIds.includes(progress.currentUnitId) ? 'saved' : 'idle');
+    const strip = document.querySelector<HTMLElement>('.station-strip');
+    const active = strip?.querySelector<HTMLElement>('[aria-current="step"]');
+    if (strip && active && strip.scrollWidth > strip.clientWidth) {
+      strip.scrollLeft += active.getBoundingClientRect().left - strip.getBoundingClientRect().left -
+        (strip.clientWidth - active.clientWidth) / 2;
+    }
+  }, [unit.id]);
+  const visit = (unitId: string) => {
+    if (unit.id === unitId) return;
+    const visited = CoffeeLabProgressManager.visit(course, unitId);
+    setProgress(visited);
+    setPracticeReady(false);
     setMicroCorrect(false);
-    setArtifactNote(progress.artifactNotes[progress.currentUnitId] ?? '');
-  }, [progress]);
-
-  const visit = (unitId: string) => setProgress(CoffeeLabProgressManager.visit(course, unitId));
-  const save = () => {
-    if (!ready) return;
-    const nextProgress = CoffeeLabProgressManager.complete(course, unit.id, artifactNote);
-    setProgress(nextProgress);
-    setPracticeStatus('saved');
+    document.getElementById('ui-root')?.scrollTo(0, 0);
   };
+  const save = () => {
+    if (ready) setProgress(CoffeeLabProgressManager.complete(course, unit.id, artifactNote));
+  };
+  let nextAction = 'Ready to save';
+  if (complete && !changed) nextAction = CoffeeLabProgressManager.memoryOnly ? 'Kept in this tab.' : 'Artifact saved';
+  else if (!practiceReady) nextAction = 'Complete the practice above.';
+  else if (!microCorrect) nextAction = 'Review the misconception check.';
+  else if (!ready) nextAction = 'Write at least 24 characters.';
 
   return (
     <main className="quest-scroll coffee-screen">
@@ -398,7 +385,7 @@ function CoffeeLabScreen({ navigate }: { navigate: (view: View) => void }) {
         </div>
         <div>
           <h1>{course.title}</h1>
-          <p>{course.overview}</p>
+          <details><summary>About the lab</summary><p>{course.overview}</p></details>
         </div>
         <div className="lab-progress-actions">
           <ProgressDial label={`${progress.completedUnitIds.length}/${course.units.length}`} value={completion} caption="Evidence pack" />
@@ -411,6 +398,7 @@ function CoffeeLabScreen({ navigate }: { navigate: (view: View) => void }) {
           <button
             key={candidate.id}
             className={cx('station-button', candidate.id === unit.id && 'current', progress.completedUnitIds.includes(candidate.id) && 'complete')}
+            aria-current={candidate.id === unit.id ? 'step' : undefined}
             onClick={() => visit(candidate.id)}
           >
             <span>{candidate.order}</span>
@@ -419,20 +407,21 @@ function CoffeeLabScreen({ navigate }: { navigate: (view: View) => void }) {
         ))}
       </nav>
 
-      <section className="lesson-shell">
+      {unit.id === 'frame' && <MorningRush/>}
+      <section className="lesson-shell" key={unit.id}>
         <section className="lesson-primer">
           <div className="lesson-story">
             <span className="quest-kicker">Lesson {unit.order} of {course.units.length} / {unit.cluster}</span>
             <h2>{unit.title}</h2>
             <p className="story-beat">{journey.storyBeat}</p>
-            <div className="concept-callout">
-              <strong>Systems engineering idea</strong>
+            <details className="concept-callout">
+              <summary>Systems engineering idea</summary>
               <p>{journey.conceptPlain}</p>
-            </div>
-            <div className="trap-callout">
-              <strong>Common trap</strong>
+            </details>
+            <details className="trap-callout">
+              <summary>Common trap</summary>
               <p>{journey.commonTrap}</p>
-            </div>
+            </details>
           </div>
           <div className="lesson-visual">
             <ResponsiveImage path={unitAssetKey[unit.id] ?? unitAssetKey.frame} alt={`${unit.cluster} visual model`} />
@@ -455,14 +444,15 @@ function CoffeeLabScreen({ navigate }: { navigate: (view: View) => void }) {
               <h2>{unit.practice.title}</h2>
               <p>{unit.practice.prompt}</p>
             </div>
-            <PracticeActivityPanel unit={unit} onReadyChange={(done) => setPracticeStatus(done ? 'ready' : 'idle')} />
+            <CoffeePractice unit={unit} onReadyChange={setPracticeReady} />
             <MicroCheck unit={unit} correct={microCorrect} onCorrect={setMicroCorrect} />
             <ArtifactTemplatePanel unit={unit} />
             <label className="artifact-capture">
               <span>{unit.practice.artifact}</span>
-              <textarea value={artifactNote} onChange={(event) => setArtifactNote(event.target.value)} placeholder={unit.practice.checklist[0]} />
+              <small>Write at least 24 characters. Review your note against the success check. Saving records your work without grading the text.</small>
+              <textarea value={artifactNote} onChange={(event) => setDrafts({ ...drafts, [unit.id]: event.target.value })} placeholder={unit.practice.checklist[0]} />
             </label>
-            {(complete || practiceStatus === 'saved') && (
+            {complete && !changed && (
               <section className="bridge-panel">
                 <span className="quest-kicker">Evidence added</span>
                 <h3>{journey.evidenceDelta}</h3>
@@ -470,10 +460,10 @@ function CoffeeLabScreen({ navigate }: { navigate: (view: View) => void }) {
               </section>
             )}
             <div className="sticky-action-bar">
-              <span>{complete ? 'Artifact saved' : ready ? 'Ready to save' : 'Read the case, complete the check, and write the evidence note'}</span>
+              <span role="status">{nextAction}</span>
               <div className="quest-actions">
                 {previous && <button className="quest-button secondary" onClick={() => visit(previous.id)}>Previous</button>}
-                <button className="quest-button primary" disabled={!ready} onClick={save}>{complete ? 'Saved' : 'Save Artifact'}</button>
+                <button className="quest-button primary" disabled={!ready} onClick={save}>{complete ? changed ? 'Update Artifact' : 'Saved' : 'Save Artifact'}</button>
                 {next ? <button className="quest-button secondary" onClick={() => visit(next.id)}>Next Lesson</button> : <button className="quest-button secondary" onClick={() => navigate({ name: 'rail-title' })}>Apply In EP2</button>}
               </div>
             </div>
@@ -501,23 +491,11 @@ function CoffeeLabScreen({ navigate }: { navigate: (view: View) => void }) {
   );
 }
 
-function PracticeActivityPanel({ unit, onReadyChange }: { unit: CoffeeLabUnit; onReadyChange: (ready: boolean) => void }) {
-  if (unit.practice.activityType === 'sort') return <SortPractice onReadyChange={onReadyChange} />;
-  if (unit.practice.activityType === 'rewrite') return <RewritePractice onReadyChange={onReadyChange} />;
-  if (unit.practice.activityType === 'allocate') return <AllocatePractice onReadyChange={onReadyChange} />;
-  if (unit.practice.activityType === 'inspect') return <InspectPractice onReadyChange={onReadyChange} />;
-  if (unit.practice.activityType === 'sequence') return <SequencePractice onReadyChange={onReadyChange} />;
-  if (unit.practice.activityType === 'audit') return <AuditPractice onReadyChange={onReadyChange} />;
-  if (unit.practice.activityType === 'triage') return <TriagePractice onReadyChange={onReadyChange} />;
-  return <RecommendPractice onReadyChange={onReadyChange} />;
-}
-
 function ArtifactTemplatePanel({ unit }: { unit: CoffeeLabUnit }) {
   const template = coffeeLabJourney[unit.id].artifactTemplate;
   return (
-    <section className="artifact-template">
-      <span className="quest-kicker">Build the artifact</span>
-      <h3>{template.title}</h3>
+    <details className="artifact-template">
+      <summary>Example · {template.title}</summary>
       <div className="template-field-grid">
         {template.fields.map((field) => (
           <article key={field.label}>
@@ -526,153 +504,7 @@ function ArtifactTemplatePanel({ unit }: { unit: CoffeeLabUnit }) {
           </article>
         ))}
       </div>
-    </section>
-  );
-}
-
-function SortPractice({ onReadyChange }: { onReadyChange: (ready: boolean) => void }) {
-  const items = ['Coffee machine', 'Employees', 'Finance approval', 'Cleaning routine', 'Peak wait time', 'Vendor support', 'Morning demand stays stable'];
-  const categories = ['System element', 'External actor', 'Measure', 'Assumption'];
-  const [answers, setAnswers] = useState<Record<string, string>>({});
-  useEffect(() => onReadyChange(items.every((item) => answers[item])), [answers, onReadyChange]);
-  return (
-    <div className="practice-grid">
-      {items.map((item) => (
-        <label key={item} className="practice-card">
-          <span>{item}</span>
-          <select value={answers[item] ?? ''} onChange={(event) => setAnswers({ ...answers, [item]: event.target.value })}>
-            <option value="">Classify</option>
-            {categories.map((category) => <option key={category}>{category}</option>)}
-          </select>
-        </label>
-      ))}
-    </div>
-  );
-}
-
-function RewritePractice({ onReadyChange }: { onReadyChange: (ready: boolean) => void }) {
-  const [need, setNeed] = useState('');
-  const [requirement, setRequirement] = useState('');
-  const [proof, setProof] = useState('');
-  useEffect(() => onReadyChange([need, requirement, proof].every((value) => value.trim().length >= 18)), [need, requirement, proof, onReadyChange]);
-  return (
-    <div className="practice-stack">
-      <input value={need} onChange={(event) => setNeed(event.target.value)} placeholder="Need: employees need..." />
-      <input value={requirement} onChange={(event) => setRequirement(event.target.value)} placeholder="Requirement: average wait shall..." />
-      <input value={proof} onChange={(event) => setProof(event.target.value)} placeholder="Proof: timed pilot will..." />
-    </div>
-  );
-}
-
-function AllocatePractice({ onReadyChange }: { onReadyChange: (ready: boolean) => void }) {
-  const functions = ['Brew', 'Restock', 'Clean', 'Fault response'];
-  const owners = ['Machine', 'Office admin', 'Facilities', 'Vendor'];
-  const [answers, setAnswers] = useState<Record<string, string>>({});
-  useEffect(() => onReadyChange(functions.every((item) => answers[item])), [answers, onReadyChange]);
-  return (
-    <div className="practice-grid">
-      {functions.map((item) => (
-        <label key={item} className="practice-card">
-          <span>{item}</span>
-          <select value={answers[item] ?? ''} onChange={(event) => setAnswers({ ...answers, [item]: event.target.value })}>
-            <option value="">Allocate owner</option>
-            {owners.map((owner) => <option key={owner}>{owner}</option>)}
-          </select>
-        </label>
-      ))}
-    </div>
-  );
-}
-
-function InspectPractice({ onReadyChange }: { onReadyChange: (ready: boolean) => void }) {
-  const items = ['Machine model matches baseline', 'QR support route uses old email', 'Cleaning kit delivered', 'Restock form approved'];
-  const [selected, setSelected] = useState<string[]>([]);
-  useEffect(() => onReadyChange(selected.includes('QR support route uses old email')), [selected, onReadyChange]);
-  return (
-    <div className="practice-grid">
-      {items.map((item) => (
-        <button key={item} className={cx('practice-card', selected.includes(item) && 'selected')} onClick={() => setSelected(selected.includes(item) ? selected.filter((value) => value !== item) : selected.concat(item))}>
-          <span>{item}</span>
-          <small>{selected.includes(item) ? 'Flagged for disposition' : 'Inspect readiness'}</small>
-        </button>
-      ))}
-    </div>
-  );
-}
-
-function SequencePractice({ onReadyChange }: { onReadyChange: (ready: boolean) => void }) {
-  const [steps, setSteps] = useState(['Run pilot/readiness check', 'Accept elements', 'Log defects and retest', 'Connect interfaces']);
-  const correct = ['Accept elements', 'Connect interfaces', 'Log defects and retest', 'Run pilot/readiness check'];
-  useEffect(() => onReadyChange(steps.every((step, index) => step === correct[index])), [steps, onReadyChange]);
-  const move = (index: number, direction: number) => {
-    const next = steps.slice();
-    [next[index], next[index + direction]] = [next[index + direction], next[index]];
-    setSteps(next);
-  };
-  return (
-    <div className="practice-stack">
-      {steps.map((step, index) => (
-        <div className="sequence-row" key={step}>
-          <strong>{index + 1}. {step}</strong>
-          <div>
-            <button disabled={index === 0} onClick={() => move(index, -1)}>Up</button>
-            <button disabled={index === steps.length - 1} onClick={() => move(index, 1)}>Down</button>
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function AuditPractice({ onReadyChange }: { onReadyChange: (ready: boolean) => void }) {
-  const items = ['Timed wait test', 'Employees confirm meeting fit', 'Training note and rollback owner', 'Signed evidence pack with source, configuration, and defect disposition'];
-  const lanes = ['Verification', 'Validation', 'Transition', 'Assurance / evidence quality'];
-  const [answers, setAnswers] = useState<Record<string, string>>({});
-  useEffect(() => onReadyChange(items.every((item) => answers[item])), [answers, onReadyChange]);
-  return (
-    <div className="practice-grid">
-      {items.map((item) => (
-        <label key={item} className="practice-card">
-          <span>{item}</span>
-          <select value={answers[item] ?? ''} onChange={(event) => setAnswers({ ...answers, [item]: event.target.value })}>
-            <option value="">Evidence lane</option>
-            {lanes.map((lane) => <option key={lane}>{lane}</option>)}
-          </select>
-        </label>
-      ))}
-    </div>
-  );
-}
-
-function TriagePractice({ onReadyChange }: { onReadyChange: (ready: boolean) => void }) {
-  const signals = ['Stockouts exceed threshold', 'Leak below station B', 'Complaint trend improves'];
-  const responses = ['Owner action', 'Safe isolation', 'Monitor'];
-  const [answers, setAnswers] = useState<Record<string, string>>({});
-  useEffect(() => onReadyChange(signals.every((item) => answers[item])), [answers, onReadyChange]);
-  return (
-    <div className="practice-grid">
-      {signals.map((item) => (
-        <label key={item} className="practice-card">
-          <span>{item}</span>
-          <select value={answers[item] ?? ''} onChange={(event) => setAnswers({ ...answers, [item]: event.target.value })}>
-            <option value="">Response</option>
-            {responses.map((response) => <option key={response}>{response}</option>)}
-          </select>
-        </label>
-      ))}
-    </div>
-  );
-}
-
-function RecommendPractice({ onReadyChange }: { onReadyChange: (ready: boolean) => void }) {
-  const [choice, setChoice] = useState('');
-  useEffect(() => onReadyChange(choice.length > 0), [choice, onReadyChange]);
-  return (
-    <div className="decision-row">
-      {['Pass', 'Conditional pass', 'Hold'].map((option) => (
-        <button key={option} className={cx('choice-tile', choice === option && 'selected')} onClick={() => setChoice(option)}>{option}</button>
-      ))}
-    </div>
+    </details>
   );
 }
 
@@ -687,6 +519,7 @@ function MicroCheck({ unit, correct, onCorrect }: { unit: CoffeeLabUnit; correct
         {check.options.map((option, index) => (
           <button
             key={option}
+            aria-pressed={selected === index}
             className={cx('micro-option', selected === index && (index === check.correctIndex ? 'correct' : 'incorrect'))}
             onClick={() => {
               setSelected(index);
@@ -883,6 +716,11 @@ function RailTitleScreen({ navigate }: { navigate: (view: View) => void }) {
   const manifest = levelManager.getManifest('ep2-rail-quest');
   const state = gameManager.getState();
   const [confirmReset, setConfirmReset] = useState(false);
+  const enter = () => {
+    const chapterId = state.activeMission?.chapterId;
+    const session = chapterId && gameManager.openChapter(chapterId, true);
+    navigate(chapterId && session ? { name: 'mission', chapterId, session } : { name: 'rail-map' });
+  };
   return (
     <main className="quest-scroll rail-title-screen">
       <section className="rail-hero">
@@ -892,7 +730,7 @@ function RailTitleScreen({ navigate }: { navigate: (view: View) => void }) {
           <h1>{manifest.programTitle}</h1>
           <p>{manifest.programSummary}</p>
           <div className="quest-actions">
-            <button className="quest-button primary" onClick={() => navigate(state.activeMission ? { name: 'mission', chapterId: state.activeMission.chapterId } : { name: 'rail-map' })}>
+            <button className="quest-button primary" onClick={enter}>
               {state.activeMission ? 'Resume Mission' : state.completedChapterIds.length > 0 ? 'Open Map' : 'Start Episode'}
             </button>
             <button className="quest-button secondary" onClick={() => navigate({ name: 'episodes' })}>Choose Episode</button>
@@ -938,8 +776,8 @@ function RailMapScreen({ navigate }: { navigate: (view: View) => void }) {
   const manifest = levelManager.getManifest('ep2-rail-quest');
   const entries = gameManager.getAvailableChapters();
   const openChapter = (chapterId: string) => {
-    const mission = gameManager.startChapter(chapterId);
-    if (mission) navigate({ name: 'mission', chapterId });
+    const session = gameManager.openChapter(chapterId);
+    if (session) navigate({ name: 'mission', chapterId, session });
   };
   return (
     <main className="quest-scroll rail-map-screen">
@@ -989,7 +827,10 @@ function ProjectStatusPanel({
           <p>{latest?.result ? `Latest outcome: ${latest.result.rating}. ${latest.result.summary}` : 'Complete a chapter to record the first project outcome.'}</p>
         </div>
       </div>
-      <MetricStrip metrics={state.metrics} />
+      <details>
+        <summary>Current project measures</summary>
+        <MetricStrip metrics={state.metrics} />
+      </details>
     </section>
   );
 }
@@ -1054,10 +895,10 @@ function RailVeeMap({
       </div>
       <div className="vee-canvas">
         <svg className="vee-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          <polyline points="10,18 25,38 40,58 50,82 60,58 75,38 90,18" />
+          <polyline points={veeModel.map(node => node.x + ',' + node.y).join(' ')} />
           {veeModel.flatMap((node) => node.evidenceLinkIds.map((targetId) => {
             const target = veeNodeByChapterId.get(targetId);
-            if (!target) return null;
+            if (!target || node.x > target.x) return null;
             return <line key={`${node.chapterId}-${targetId}`} x1={node.x} y1={node.y} x2={target.x} y2={target.y} className="trace-line" />;
           }))}
         </svg>
@@ -1066,7 +907,6 @@ function RailVeeMap({
           if (!entry?.chapter) return null;
           const result = entry.result;
           const nodeStatus = result?.rating ?? (entry.active ? 'Current mission' : entry.unlocked ? 'Open mission' : 'Locked');
-          const outcome = result?.outcomeTags[0] ? cleanOutcomeLabel(result.outcomeTags[0]) : null;
           return (
             <button
               key={node.chapterId}
@@ -1079,7 +919,6 @@ function RailVeeMap({
               <span>{entry.chapter.order}</span>
               <strong>{node.label}</strong>
               <small>{nodeStatus}</small>
-              {outcome && <em>{outcome}</em>}
             </button>
           );
         })}
@@ -1094,11 +933,16 @@ function RailVeeMap({
   );
 }
 
-function MissionScreen({ chapterId, navigate }: { chapterId: string; navigate: (view: View) => void }) {
+function MissionScreen({ session, chapterId, navigate }: { session: GameManager; chapterId: string; navigate: (view: View) => void }) {
   const chapter = levelManager.getChapterById(chapterId);
-  const initialMission = gameManager.getActiveMission()?.chapterId === chapterId ? gameManager.getActiveMission() : gameManager.startChapter(chapterId);
-  const [mission, setMission] = useState<MissionState | null>(initialMission);
-  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [mission, setMission] = useState(() => session.getActiveMission());
+  const outcome = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (mission?.lastConsequenceSummary && outcome.current) {
+      outcome.current.focus({ preventScroll: true });
+      outcome.current.scrollIntoView({ block: 'start' });
+    }
+  }, [mission?.decisionIndex]);
   if (!chapter || !mission) {
     return <EmptyState title="Mission unavailable" action="Back to map" onAction={() => navigate({ name: 'rail-map' })} />;
   }
@@ -1108,18 +952,32 @@ function MissionScreen({ chapterId, navigate }: { chapterId: string; navigate: (
       <section className="mission-main">
         <header className="mission-header">
           <span className="quest-kicker">{chapter.pillar}</span>
+          {session.rehearsal && <strong className="replay-notice">Replay · Original starting conditions. Leaving discards this trial and keeps your campaign.</strong>}
           <h1>{chapter.brief.title}</h1>
           <p>{chapter.brief.situation}</p>
-          <MetricStrip metrics={mission.metricsCurrent} />
+          <details className="rail-drawer">
+            <summary>Current project measures</summary>
+            <MetricStrip metrics={mission.metricsCurrent}/>
+          </details>
           <div className="quest-actions">
             <button className="quest-button secondary" onClick={() => navigate({ name: 'rail-map' })}>Back to Map</button>
-            <button className="quest-button secondary" onClick={() => setDrawerOpen(!drawerOpen)}>{drawerOpen ? 'Hide Field Notes' : 'Open Field Notes'}</button>
+            <details className="rail-drawer">
+              <summary>Field notes and Vee position</summary>
+              <VeeContextBar chapterId={chapterId} />
+              <h3>Stakeholders</h3>
+              <ul>{chapter.brief.stakeholders.map(item => <li key={item}>{item}</li>)}</ul>
+              <h3>Unlocked notes</h3>
+              <ul>{mission.unlockedNotes.length > 0 ? mission.unlockedNotes.map(item => <li key={item}>{item}</li>) : <li>No notes unlocked yet.</li>}</ul>
+              <h3>Decision log</h3>
+              <ul>{mission.decisions.length > 0 ? mission.decisions.map(item => <li key={item.decisionId}>{item.optionTitle}</li>) : <li>No committed actions yet.</li>}</ul>
+            </details>
           </div>
         </header>
-        <VeeContextBar chapterId={chapterId} />
-        {mission.lastConsequenceSummary && <ConsequenceReveal mission={mission} />}
+        {mission.lastConsequenceSummary && <div tabIndex={-1} ref={outcome}>
+          <ConsequenceReveal key={mission.decisionIndex} mission={mission} chapter={chapter}/>
+        </div>}
         {mission.awaitingSubgame || !decision ? (
-          <TacticalExercise chapter={chapter} onComplete={(result) => navigate({ name: 'debrief', chapterId: result.chapterId })} />
+          <TacticalExercise chapter={chapter} session={session} onComplete={(result) => navigate({ name: 'debrief', chapterId: result.chapterId, replay: session.rehearsal ? result : undefined })} />
         ) : (
           <section className="decision-stage">
             <span className="quest-kicker">{decision.label} / {mission.decisionIndex + 1} of {chapter.decisions.length}</span>
@@ -1127,12 +985,11 @@ function MissionScreen({ chapterId, navigate }: { chapterId: string; navigate: (
             <p>{decision.context}</p>
             <div className="option-grid">
               {decision.options.map((option) => (
-                <article key={option.id} className={cx('option-tile', optionTone(option))}>
+                <article key={option.id} className="option-tile">
                   <h3>{option.title}</h3>
                   <p>{option.summary}</p>
-                  <strong>{summarizeTradeoff(option)}</strong>
-                  <button className="quest-button primary" onClick={() => {
-                    const nextMission = gameManager.chooseDecisionOption(option.id);
+                  <button className="quest-button primary" aria-label={`Commit action · ${option.title}`} onClick={() => {
+                    const nextMission = session.chooseDecisionOption(option.id);
                     if (nextMission) setMission({ ...nextMission });
                   }}>Commit action</button>
                 </article>
@@ -1141,15 +998,6 @@ function MissionScreen({ chapterId, navigate }: { chapterId: string; navigate: (
           </section>
         )}
       </section>
-      <aside className={cx('field-notes', drawerOpen && 'open')}>
-        <h2>Field notes</h2>
-        <strong>Stakeholders</strong>
-        <ul>{chapter.brief.stakeholders.map((item) => <li key={item}>{item}</li>)}</ul>
-        <strong>Unlocked notes</strong>
-        <ul>{mission.unlockedNotes.length > 0 ? mission.unlockedNotes.map((item) => <li key={item}>{item}</li>) : <li>No notes unlocked yet.</li>}</ul>
-        <strong>Decision log</strong>
-        <ul>{mission.decisions.length > 0 ? mission.decisions.map((item) => <li key={item.decisionId}>{item.optionTitle}</li>) : <li>No committed actions yet.</li>}</ul>
-      </aside>
     </main>
   );
 }
@@ -1174,23 +1022,64 @@ function VeeContextBar({ chapterId }: { chapterId: string }) {
   );
 }
 
-function ConsequenceReveal({ mission }: { mission: MissionState }) {
-  const latest = mission.decisions[mission.decisions.length - 1];
+function ConsequenceReveal({ mission, chapter }: { mission: MissionState; chapter: CampaignChapter }) {
+  const latest = mission.decisions.at(-1);
+  const [alternativeId, setAlternativeId] = useState('');
+  const decision = chapter.decisions.find(d => d.id === latest?.decisionId);
+  if (!latest || !decision) return null;
+  const alternative = decision.options.find(option => option.id === alternativeId);
+  // Reconstruct the common starting point, including clamping on earlier moves.
+  const before = mission.decisions.slice(0, -1).reduce((values, entry) =>
+    applyMetricDelta(values, entry.metricsApplied), mission.metricsBefore);
+  const trial = alternative && applyMetricDelta(before, alternative.consequence.metrics);
   return (
     <section className="consequence-reveal">
-      <span className="quest-kicker">Consequence revealed</span>
-      <h2>{latest?.optionTitle ?? 'Program signal'}</h2>
-      <p>{mission.lastConsequenceSummary}</p>
-      {latest && <MetricDeltaStrip delta={latest.metricsApplied} />}
+      <div>
+        <span className="quest-kicker">Your decision · {decision.label}</span>
+        <h2>{latest.optionTitle}</h2>
+        <p>{mission.lastConsequenceSummary}</p>
+        <label>What if you had chosen
+          <select value={alternativeId} onChange={event => setAlternativeId(event.target.value)}>
+            <option value="">Compare another action</option>
+            {decision.options.filter(option => option.id !== latest.optionId).map(option =>
+              <option key={option.id} value={option.id}>{option.title}</option>)}
+          </select>
+        </label>
+        {alternative && <p role="status">{alternative.consequence.summary} This comparison leaves your decision in place.</p>}
+      </div>
+      <table className="impact-table">
+        <caption>Effect on project measures</caption>
+        <thead><tr><th scope="col">Measure</th><th scope="col">Before</th><th scope="col">Now</th>{trial && <th scope="col">What if</th>}</tr></thead>
+        <tbody>{METRIC_KEYS.map(key => {
+          const after = mission.metricsCurrent[key];
+          const change = after - before[key];
+          return <tr key={key}>
+            <th scope="row">{metricLabels[key]}</th>
+            <td>{before[key]}</td>
+            <td className={deltaTone(key, change)}>{after}</td>
+            {trial && <td className={deltaTone(key, trial[key] - before[key])}>{trial[key]}</td>}
+          </tr>;
+        })}</tbody>
+        <tfoot><tr><td colSpan={trial ? 4 : 3}>Lower risk is better. Aim higher on the other measures.</td></tr></tfoot>
+      </table>
     </section>
   );
 }
 
-function TacticalExercise({ chapter, onComplete }: { chapter: CampaignChapter; onComplete: (result: ChapterResult) => void }) {
+function TacticalExercise({ chapter, session, onComplete }: { chapter: CampaignChapter; session: GameManager; onComplete: (result: ChapterResult) => void }) {
   const { subgame } = chapter;
-  const [response, setResponse] = useState<string[] | Record<string, string>>(subgame.type === 'priority' || subgame.type === 'sequence' ? [] : {});
+  const [response, setResponse] = useState<string[] | Record<string, string>>(() => {
+    if (subgame.type === 'priority') return [];
+    if (subgame.type === 'sequence') return subgame.steps.slice(2).concat(subgame.steps.slice(0, 2));
+    return {};
+  });
+  const goal = subgame.type === 'priority' ? subgame.maxSelections
+    : subgame.type === 'sequence' ? subgame.steps.length
+    : subgame.type === 'match' ? subgame.leftItems.length : subgame.risks.length;
+  const answered = Object.values(response).filter(Boolean).length;
   const submit = () => {
-    const result = gameManager.completeSubgame(response);
+    if (answered !== goal) return;
+    const result = session.completeSubgame(response);
     if (result) onComplete(result);
   };
   return (
@@ -1200,7 +1089,8 @@ function TacticalExercise({ chapter, onComplete }: { chapter: CampaignChapter; o
       <p>{subgame.prompt}</p>
       <p>{subgame.instructions}</p>
       <SubgameInput subgame={subgame} response={response} setResponse={setResponse} />
-      <button className="quest-button primary" onClick={submit}>Submit Exercise</button>
+      {subgame.type !== 'sequence' && <p role="status">{answered} of {goal} selected</p>}
+      <button className="quest-button primary" disabled={answered !== goal} onClick={submit}>Submit Exercise</button>
     </section>
   );
 }
@@ -1220,7 +1110,7 @@ function SubgameInput({
       <div className="practice-grid">
         {subgame.options.map((option) => (
           <label key={option.id} className="practice-card">
-            <span><input type="checkbox" checked={selections.includes(option.id)} onChange={(event) => {
+            <span><input type="checkbox" disabled={!selections.includes(option.id) && selections.length >= subgame.maxSelections} checked={selections.includes(option.id)} onChange={(event) => {
               setResponse(event.target.checked ? selections.concat(option.id) : selections.filter((id) => id !== option.id));
             }} /> {option.label}</span>
             <small>{option.detail}</small>
@@ -1230,7 +1120,7 @@ function SubgameInput({
     );
   }
   if (subgame.type === 'sequence') {
-    const steps = Array.isArray(response) && response.length === subgame.steps.length ? response : [subgame.steps[2], subgame.steps[0], subgame.steps[3], subgame.steps[1]];
+    const steps = Array.isArray(response) ? response : [];
     const move = (index: number, direction: number) => {
       const next = steps.slice();
       [next[index], next[index + direction]] = [next[index + direction], next[index]];
@@ -1241,7 +1131,7 @@ function SubgameInput({
         {steps.map((step, index) => (
           <div className="sequence-row" key={step}>
             <strong>{index + 1}. {step}</strong>
-            <div><button disabled={index === 0} onClick={() => move(index, -1)}>Up</button><button disabled={index === steps.length - 1} onClick={() => move(index, 1)}>Down</button></div>
+            <div><button aria-label={`Move ${step} up`} disabled={index === 0} onClick={() => move(index, -1)}>Up</button><button aria-label={`Move ${step} down`} disabled={index === steps.length - 1} onClick={() => move(index, 1)}>Down</button></div>
           </div>
         ))}
       </div>
@@ -1254,7 +1144,8 @@ function SubgameInput({
         {subgame.leftItems.map((item) => (
           <label key={item} className="practice-card">
             <span>{item}</span>
-            <select value={record[item] ?? ''} onChange={(event) => setResponse({ ...record, [item]: event.target.value })}>
+            {record[item] && <small>{record[item]}</small>}
+            <select aria-label={item} value={record[item] ?? ''} onChange={(event) => setResponse({ ...record, [item]: event.target.value })}>
               <option value="">Select {subgame.rightLabel.toLowerCase()}</option>
               {subgame.rightOptions.map((option) => <option key={option}>{option}</option>)}
             </select>
@@ -1280,8 +1171,9 @@ function SubgameInput({
   );
 }
 
-function DebriefScreen({ chapterId, navigate }: { chapterId: string; navigate: (view: View) => void }) {
-  const result = gameManager.getChapterResult(chapterId);
+function DebriefScreen({ replay, chapterId, navigate }: { replay?: ChapterResult; chapterId: string; navigate: (view: View) => void }) {
+  const original = gameManager.getChapterResult(chapterId);
+  const result = replay ?? original;
   const chapter = levelManager.getChapterById(chapterId);
   if (!result || !chapter) {
     return <EmptyState title="Debrief unavailable" action="Back to map" onAction={() => navigate({ name: 'rail-map' })} />;
@@ -1292,13 +1184,34 @@ function DebriefScreen({ chapterId, navigate }: { chapterId: string; navigate: (
         <ResponsiveImage path={levelManager.getManifest('ep2-rail-quest').images?.debriefReadiness ?? 'assets/learning-quest/rail-debrief-readiness.webp'} alt="Rail readiness evidence board" />
         <div>
           <span className="quest-kicker">{chapter.pillar}</span>
+          {replay && original && <strong className="replay-notice">Replay · Campaign retained at {original.rating} for this chapter.</strong>}
           <h1>{result.rating}</h1>
           <h2>{result.headline}</h2>
           <p>{result.summary}</p>
         </div>
       </section>
       <section className="scorecard">
+        {replay && original && <section>
+          <h2>Replay compared with your original run</h2>
+          <table className="impact-table">
+            <thead><tr><th scope="col">Measure</th><th scope="col">Original</th><th scope="col">Replay</th></tr></thead>
+            <tbody>{METRIC_KEYS.map(key => <tr key={key}>
+              <th scope="row">{metricLabels[key]}</th>
+              <td>{original.finalMetrics[key]}</td>
+              <td className={deltaTone(key, replay.finalMetrics[key] - original.finalMetrics[key])}>{replay.finalMetrics[key]}</td>
+            </tr>)}</tbody>
+          </table>
+        </section>}
+        <h2>{chapter.subgame.title}</h2>
+        <p>{result.subgameResult?.summary}</p>
         <h2>Why this rating</h2>
+        {(result.criticalFlags.length > 0 || (chapter.subgame.type === 'triage' && !result.subgameResult?.passed)) &&
+          <p>For this chapter, an open critical concern or a failed launch exercise limits the rating to Fragile or At Risk, even with high project measures.</p>}
+        {result.criticalFlags.length > 0 && <ul>{result.decisionHistory.map(entry => {
+          const flag = chapter.decisions.find(d => d.id === entry.decisionId)?.options
+            .find(option => option.id === entry.optionId)?.consequence.critical_flag;
+          return flag && <li key={entry.decisionId}><strong>{entry.optionTitle}</strong> · {entry.rationale}</li>;
+        })}</ul>}
         <div className="score-grid">
           <div><strong>Base posture</strong><p>Weighted from final program metrics.</p></div>
           <div><strong>Tactical effect</strong><p>{result.subgameResult?.passed ? 'Exercise strengthened readiness.' : 'Exercise exposed a readiness gap.'}</p></div>
@@ -1314,8 +1227,8 @@ function DebriefScreen({ chapterId, navigate }: { chapterId: string; navigate: (
       <div className="quest-actions debrief-actions">
         <button className="quest-button primary" onClick={() => navigate({ name: 'rail-map' })}>Back to Map</button>
         <button className="quest-button secondary" onClick={() => {
-          const mission = gameManager.startChapter(chapterId);
-          if (mission) navigate({ name: 'mission', chapterId });
+          const session = gameManager.openChapter(chapterId);
+          if (session) navigate({ name: 'mission', chapterId, session });
         }}>Replay Chapter</button>
         <AuthorLink variant="footer" />
       </div>
@@ -1332,7 +1245,7 @@ function VeeTraceDebrief({ chapterId, result }: { chapterId: string; result: Cha
     .join(', ');
   return (
     <section className="vee-trace-debrief">
-      <span className="quest-kicker">Vee trace updated</span>
+      <span className="quest-kicker">Vee trace</span>
       <h2>{node.label}: {node.learnerQuestion}</h2>
       <div className="trace-grid">
         <div><strong>Evidence gained</strong><p>{result.unlockedNotes[0] ?? result.outcomeTags[0]?.replace(/_/g, ' ') ?? 'Chapter evidence recorded.'}</p></div>
@@ -1378,7 +1291,7 @@ function ExamScreen({ examId, navigate }: { examId: string; navigate: (view: Vie
               <h2>{task.prompt}</h2>
               <div className="decision-row">
                 {task.options.map((option) => (
-                  <button key={option} className={cx('choice-tile', selected === option && 'selected')} onClick={() => setResponses({ ...responses, [task.id]: option })}>{option}</button>
+                  <button key={option} className={cx('choice-tile', selected === option && 'selected')} aria-pressed={selected === option} onClick={() => { setSubmitted(false); setResponses({ ...responses, [task.id]: option }); }}>{option}</button>
                 ))}
               </div>
               {submitted && <p>{task.feedback}</p>}
@@ -1388,7 +1301,7 @@ function ExamScreen({ examId, navigate }: { examId: string; navigate: (view: Vie
       </section>
       {submitted && <div className="exam-result"><strong>{score}%</strong><span>{score >= exam.passingScore ? 'Passed' : 'Needs review'}</span></div>}
       <div className="quest-actions">
-        <button className="quest-button primary" onClick={scoreExam}>Score Exam</button>
+        <button className="quest-button primary" disabled={exam.tasks.some(task => !responses[task.id])} onClick={scoreExam}>Score Exam</button>
         <button className="quest-button secondary" onClick={() => navigate({ name: 'episodes' })}>Back to Episodes</button>
       </div>
     </main>

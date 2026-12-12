@@ -1,8 +1,25 @@
 # SE Learning Quest
 
+Start with [**Skyline**](docs/SKYLINE.md) at `#skyline` in this build. Run a train-to-ferry connection, watch who misses it and adjust the timetable or step-free route. Test one plan across a concert crowd, a late train and a winter crossing. Compare trips at the instant the ferry leaves and take away a shift log.
+
+## Choose an exercise
+
+| When the question is… | Open | Try this |
+| --- | --- | --- |
+| Can both services run on time and still fail people? | [Skyline](docs/SKYLINE.md) · `#skyline` | Run the published timetable before touching the controls. |
+| Does a reply prove uninterrupted reception? | [Breakwater](docs/BREAKWATER.md) · `#breakwater` | Open Chart room and compare the same crossing under two requirements. |
+| Did anyone act on the warning? | [Illustrated Asterfall](docs/ILLUSTRATED_CAMPAIGN.md) · `#adventure` | Find the evidence in the lantern house. Take a working day design into the night shift. |
+| Who still misses the meeting when the average passes? | [Coffee Lab](docs/LEGACY_EPISODES.md) · `#episodes` | Speed up the brewer, then change the refill arrangement. |
+| Which decision changes the launch recommendation? | [Harbour Line](docs/LEGACY_EPISODES.md) · `#episodes` | Use **What if** to examine another decision from the same starting measures. |
+| How do early choices affect later operations? | [Classic RPG](docs/RPG_CURRICULUM.md) · `#classic` | Follow one expedition from need through retirement. |
+
+The route names refer to this version. Published hosts have their own release cycle. See the [design review](docs/FIELD_REVIEW.md) for the problems behind each change.
+
+## Breakwater and Signal Floor
+
 [**Breakwater**](https://asterfall.web.app/) is a three-watch harbour game. Pilot a rescue cutter, lay or recover radio buoys, and route a warning past rocky islands to a moving ferry. The night watch adds a crew working away from the receiver. Use the arrow keys or WASD to steer, or click or tap open water. Space handles a buoy, H sounds the horn, and P pauses. Completed watches unlock the next crossing and can be replayed from the title screen.
 
-The opening screen also links to the Classic RPG, illustrated campaign, and earlier learning labs.
+The opening screen links to Skyline, the Classic RPG, the illustrated campaign and the learning labs.
 
 At the end of each watch, a timed log shows how far the warning travelled and when the crew acted. After the night watch, a floodgate drill gives you a different system to test. Choose whom to alert and where to measure the result, then decide what your recording establishes. [Breakwater learning guide](docs/BREAKWATER.md).
 
@@ -35,7 +52,7 @@ npm ci
 npm run dev
 ```
 
-Open the local address printed by Vite. Breakwater is the default page. `#classic` opens the original RPG. `#episodes` opens the two earlier learning episodes.
+Open the local address printed by Vite. Breakwater is the default page. Append `#skyline` for Asterfall Quay. `#classic` opens the original RPG. `#episodes` opens the two earlier learning episodes.
 
 For the production build under a GitHub Pages-style project path:
 
@@ -48,13 +65,13 @@ Open `http://127.0.0.1:4173/SE-Learning-Quest/`. The preview also serves `/renam
 
 ## Saves and controls
 
-Progress saves in browser storage scoped to this game and the hosting path. The previous episodes have separate storage. Clearing browser data removes that local copy; **Settings → Export expedition** creates a portable JSON backup. Import validates the complete history before asking to replace the current expedition. Unsupported versions and corrupted data are preserved for recovery rather than silently overwritten. A changed save in another tab pauses automatic saving until you choose how to reconcile it.
+In Classic, progress saves in browser storage scoped to this game and the hosting path. The previous episodes have separate storage. Clearing browser data removes that local copy; **Settings → Export expedition** creates a portable JSON backup. Import validates the complete history before asking to replace the current expedition. Unsupported versions and corrupted data are preserved for recovery rather than silently overwritten. A changed save in another tab pauses automatic saving until you choose how to reconcile it.
 
 Use Tab and Shift+Tab to move between controls, Enter or Space to activate them, and the labelled move buttons to order a workbench sequence. The skip link goes to the adventure. Settings offer 100–200% text size, increased contrast and reduced decorative motion; the operating system’s reduced-motion preference is respected. All challenges are untimed. These text-size and contrast controls describe Classic. The illustrated story provides **Larger text** and **Reduce motion** in **Save & settings**, with native buttons for every activity. Its continuation export embeds the original three chapter histories and all subsequent actions. A blocked-storage journey survives hash navigation in the current tab; export before reloading or closing that tab.
 
 ## GitHub Pages
 
-The repository workflow validates unit/content tests and browser acceptance across Chromium, Firefox and WebKit. Pull requests, pushes to `main`, and ordinary manual runs validate without deploying. Code integration does not establish human usability acceptance or authorize publication.
+The GitHub Pages workflow validates unit/content tests and browser acceptance across Chromium, Firefox and WebKit. Pull requests, pushes to `main`, and ordinary manual runs validate without deploying to Pages. The separate Firebase workflow can publish successful main builds. Code integration does not establish human usability acceptance or authorize publication.
 
 After an explicit publication decision, run the workflow manually on `main`, select `publish`, and provide the accepted full commit SHA as `approved_sha`. The workflow refuses a missing or mismatched identity and still requires all validation jobs. The existing **Settings → Pages → GitHub Actions** setup and environment protections remain unchanged. Vite uses `base: './'`; no repository name is embedded in runtime asset URLs. See [deployment](docs/DEPLOYMENT.md) for the publishing path and evidence boundaries.
 
@@ -68,6 +85,8 @@ This is a playable introduction to lifecycle thinking, **not the complete ISO st
 
 | Area | Contents |
 | --- | --- |
+| `src/skyline/` | Transfer simulation, animated quay, plan comparison and shift log |
+| `src/breakwater/` | Harbour physics, 3D and 2D views, six-second practice trials |
 | `src/rpg/quests-one.ts`, `quests-two.ts` | Campaign story, decisions, puzzles, feedback and rewards |
 | `src/rpg/types.ts`, `campaign.ts` | Typed content contracts and campaign assembly |
 | `src/rpg/engine.ts` | Deterministic transitions, conditions, derived progression and endings |
@@ -79,7 +98,7 @@ This is a playable introduction to lifecycle thinking, **not the complete ISO st
 | `tests/`, `tests/e2e/` | Engine, persistence, content and production browser acceptance |
 | `scripts/` | Production preview and generated curriculum documentation |
 
-See [architecture](docs/ARCHITECTURE.md), [content authoring](docs/CONTENT_MODEL.md), [contributing](CONTRIBUTING.md), [earlier episodes](docs/LEGACY_EPISODES.md), the , and the .
+See [architecture](docs/ARCHITECTURE.md), [content authoring](docs/CONTENT_MODEL.md), [contributing](CONTRIBUTING.md), [earlier episodes](docs/LEGACY_EPISODES.md) and [publishing](docs/DEPLOYMENT.md).
 
 ## License
 

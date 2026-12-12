@@ -228,3 +228,20 @@
   .voyage.av-large-text .vy-chapter-track { grid-template-columns: 1fr; }
   .voyage.av-large-text .vy-header-label { display: none; }
 }
+.vy-compare { margin: 0 15px 14px; border-block: 1px solid var(--vy-line); padding-block: 12px }
+.vy-compare [role=group] { display: flex; flex-wrap: wrap; gap: 6px }
+.vy-compare button { background: #fffdf5; color: var(--vy-deep); border: 1px solid #9a9bb1; font-size: .9em; padding: 6px 11px; min-height: 44px; border-radius: 8px }
+.vy-compare button[aria-pressed=true] { background: #3a477a; color: white; border-color: #3a477a }
+.vy-case-trace { display: grid; align-items: center; grid-template-columns: 25% 1fr; margin-block: 14px 4px }
+.vy-case-trace > strong { display: flex; flex-direction: column; gap: 4px }
+.vy-time-readout { font-size: .86em; font-weight: 500; font-variant-numeric: tabular-nums }
+.vy-compare p { margin: 12px 0 0; font-size: .9em }
+@media (max-width: 650px) {
+  .vy-case-trace { grid-template-columns: 100%; gap: 8px }
+  .vy-case-trace > strong { flex-flow: row wrap; align-items: baseline; justify-content: space-between }
+  .vy-compare .av-trace li { font-size: .78em }
+}
+@media (max-width: 370px) {
+  /* Allow full status words to fit without shrinking the chosen type size. */
+  .voyage.av-large-text .vy-compare .av-trace { margin-inline: -12px }
+}

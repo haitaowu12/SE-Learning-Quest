@@ -11,7 +11,7 @@ export interface Scene {
   kind: BoardKind; sources: Source[]; sockets: Socket[]; sequence?: Tile[]; cases?: TrialCase[];
   artifact: string; result: string; lesson: string; topics: string[];
 }
-export interface Observation { site: string; seconds: number | null; received: boolean; perceived: boolean | null; action: string }
+export interface Observation { site: string; seconds: number | null; received: boolean; perceived: boolean | null; held: boolean | null; action: string }
 export interface TrialRun { caseId: string; observations: Observation[]; passed: boolean; note: string }
 export interface RecordState {
   scene: string; choices: Record<string, string>; order: string[]; runs: TrialRun[];

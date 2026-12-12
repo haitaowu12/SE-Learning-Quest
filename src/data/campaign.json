@@ -1102,7 +1102,7 @@
         "steps": [
           "Verify each system element meets its specification",
           "Confirm interface contracts between realized elements",
-          "Assess supplier evidence for adequacy",
+          "Verify supplier evidence against program requirements",
           "Establish configuration baseline for integration entry"
         ],
         "correctOrder": [

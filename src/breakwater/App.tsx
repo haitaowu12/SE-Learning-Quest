@@ -1,7 +1,10 @@
 import { useEffect, useReducer, useRef, useState } from 'react';
+import { CoastChart } from './CoastChart.ts';
+import type { HarbourView } from './CoastChart.ts';
 import { Harbour } from './harbour.ts';
-import { Watch, crossings, distance, tower } from './watch.ts';
+import { Watch, crossings, distance, hornRange, probeLink, replySeconds, tower } from './watch.ts';
 import type { Point } from './watch.ts';
+import { ChartRoom } from './ChartRoom.tsx';
 import { WatchReport } from './WatchReport.tsx';
 import { DepotDrill } from './DepotDrill.tsx';
 import type { DrillControls } from './DepotDrill.tsx';
@@ -37,11 +40,20 @@ export default function Breakwater() {
     screen = useRef<HTMLElement>(null);
   const [log, setLog] = useState(readLog),
     [sound, setSound] = useState(true),
+    [flat, setFlat] = useState(false),
     [error, setError] = useState(''),
     [drillOpen, setDrillOpen] = useState(false);
+  const [chartOpen, setChartOpen] = useState(false);
+  const studying = useRef(false);
+  const chartTrigger = useRef<HTMLButtonElement>(null);
+  function practice(open: boolean) {
+    studying.current = open;
+    setChartOpen(open);
+    if (!open) requestAnimationFrame(() => chartTrigger.current?.focus());
+  }
   const drill = useRef<DrillControls>(null);
   const watch = useRef(new Watch()),
-    view = useRef<Harbour | null>(null),
+    view = useRef<HarbourView | null>(null),
     keys = useRef(new Set<string>()),
     waypoint = useRef<Point | null>(null);
   const audio = useRef<AudioContext | null>(null),
@@ -111,13 +123,13 @@ export default function Breakwater() {
     const pad = canvas.current,
       host = screen.current;
     if (!pad || !host) return;
-    let h: Harbour;
+    let h: HarbourView;
     try {
-      h = new Harbour(pad);
+      h = flat ? new CoastChart(pad) : new Harbour(pad);
     } catch {
-      setError(
-        'This browser could not start the 3D harbour. Enable graphics acceleration and reload, or open the Classic campaign.',
-      );
+      // A failed 3D setup may already own the canvas. Remount a fresh one for 2D.
+      if (!flat) setFlat(true);
+      else setError('Canvas graphics are unavailable. Play all three route challenges in the chart room.');
       return;
     }
     view.current = h;
@@ -134,6 +146,7 @@ export default function Breakwater() {
       paintTime = 0,
       lastStamp = 0;
     const update = (dt: number) => {
+      if (studying.current) return;
       if (drill.current) {
         drill.current.step(dt);
         return;
@@ -176,6 +189,10 @@ export default function Breakwater() {
     const frameLoop = (stamp: number) => {
       const dt = lastStamp ? Math.min(0.08, (stamp - lastStamp) / 1000) : 0;
       lastStamp = stamp;
+      if (studying.current) {
+        frame = requestAnimationFrame(frameLoop);
+        return;
+      }
       for (let i = 0, n = Math.max(1, Math.ceil(dt * 60)); i < n; i++) update(dt / n);
       draw();
       paintTime += dt;
@@ -192,10 +209,12 @@ export default function Breakwater() {
       refresh();
     };
     window.render_game_to_text = () => {
+      if (studying.current) return JSON.stringify({ mode: 'chartRoom' });
       if (drill.current) return JSON.stringify(drill.current.state());
       const s = watch.current;
       return JSON.stringify({
         mode: s.mode,
+        view: flat ? 'chart' : 'harbour',
         watch: s.level + 1,
         coordinates: 'x east, z south, origin in mid-channel',
         cutter: s.boat,
@@ -215,6 +234,7 @@ export default function Breakwater() {
       });
     };
     const down = (e: KeyboardEvent) => {
+      if (studying.current || e.defaultPrevented) return;
       const k = e.key.toLowerCase(),
         mode = watch.current.mode;
       if (k === 'f' && !e.repeat) {
@@ -265,12 +285,49 @@ export default function Breakwater() {
       h.dispose();
       void audio.current?.close().catch(() => {});
     };
-  }, []);
+  }, [flat]);
   const s = watch.current,
     chart = s.chart,
     currentIndex = Math.min(log.length, crossings.length - 1);
   const underway = s.mode === 'playing' || s.mode === 'returning',
     end = s.mode === 'won' || s.mode === 'lost';
+  const signal = s.signal;
+  const available = chart.inventory - s.buoys.length;
+  const probe = probeLink(signal, s.boat, chart, s.traffic);
+  const relay = probe.n ? 'Buoy ' + probe.n : 'West Light';
+  const inEarshot = distance(s.boat, s.ferry) <= hornRange;
+  function readout() {
+    if (s.mode === 'returning') return 'Reply confirmed';
+    if (signal.received) {
+      if (!s.crewReady) return inEarshot ? 'Crew aft · Sound horn' : 'Crew aft · Come alongside';
+      return 'Reply · ' + (Math.floor(s.confirmation * 10) / 10).toFixed(1) + ' / ' + replySeconds + ' s';
+    }
+    if (!available || s.nearestBuoy >= 0)
+      return (signal.reached.size - 1) + ' of ' + s.buoys.length + ' buoys on air';
+    const cause = { clear: 'Clear', range: 'Out of range', coaster: 'Coaster', reef: 'Reef' }[probe.condition];
+    return relay + ' · ' + cause + ' · ' + probe.gap.toFixed(1) + '/' + chart.range;
+  }
+  function guidance() {
+    if (s.mode === 'returning') return 'Ferry turning for shelter';
+    if (signal.received)
+      return s.crewReady
+        ? 'Hold the signal for two seconds.'
+        : 'Radio lit. Call the crew with your horn alongside the ferry.';
+    if (s.messageUntil > s.elapsed) return s.message;
+    if (!available) return 'No spare buoys. Sail back to lift and reposition one.';
+    if (s.nearestBuoy >= 0) return 'Sail on to extend the chain or lift this buoy.';
+    if (probe.condition === 'range') return 'Move closer to ' + relay + ' before laying a buoy.';
+    if (probe.condition === 'reef') return 'A reef cuts this hop. Sail around it.';
+    if (probe.condition === 'coaster') return 'The coaster is in the way. Wait or move the route.';
+    return s.buoys.length
+      ? 'Lay the next buoy inside the circle toward the ferry.'
+      : 'Tap water toward the ferry. Lay a buoy inside the range circle.';
+  }
+  const chartButton = (
+    <button className="bw-practice" ref={chartTrigger} onClick={() => practice(true)}>
+      Chart room
+    </button>
+  );
   const soundButton = (
     <button
       className="bw-tool"
@@ -306,20 +363,29 @@ export default function Breakwater() {
   return (
     <main className={'breakwater bw-' + s.mode} ref={screen} aria-label="Breakwater harbour game">
       <canvas
+        key={flat ? "chart" : "harbour"}
         ref={canvas}
         onPointerDown={aim}
         onPointerMove={(e) => {
           if (e.buttons === 1) aim(e);
         }}
-        tabIndex={0}
+        tabIndex={underway ? 0 : -1}
         aria-label="Harbour. Steer with the arrow keys, WASD, or tap open water. Space lays or lifts a buoy. H sounds your horn. P pauses."
       />
-      {s.mode === 'title' && !drillOpen && (
+      {chartOpen && <ChartRoom initial={s.level} onExit={() => practice(false)} />}
+      {s.mode === 'title' && !drillOpen && !chartOpen && (
         <>
           <div className="bw-shade" />
           <header className="bw-mast">
             <span className="bw-mark">≈</span> ASTERFALL <span className="bw-separator">/</span> COAST
             RADIO
+            <a className="bw-skyline" href="#skyline">
+              <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <rect x="5" y="2.5" width="14" height="15" rx="4" />
+                <path d="M5 10H19M12 3V10M8 17L5 22M16 17L19 22M7 20H17M8 14h2m4 0h2" />
+              </svg>
+              Skyline
+            </a>
           </header>
           <section className="bw-cover">
             <div className="bw-rule" />
@@ -328,19 +394,23 @@ export default function Breakwater() {
               The ferry is sailing into a squall. Take your cutter around the reefs and relay the warning
               before the crossing closes.
             </p>
-            {error ? (
-              <p role="alert">{error}</p>
-            ) : (
-              <button className="bw-launch" disabled={!view.current} onClick={() => start(currentIndex)}>
-                {log.length === 0
-                  ? 'Cast off'
-                  : log.length === crossings.length
-                    ? 'Sail the night watch'
-                    : 'Sail the next watch'}{' '}
-                <span aria-hidden="true">→</span>
-              </button>
-            )}
-            {log.length > 0 && (
+            {flat && !error && <div className="bw-fallback">3D unavailable · Sailing in 2D chart view</div>}
+            <div className="bw-start">
+              {error ? (
+                <p role="alert">{error}</p>
+              ) : (
+                <button className="bw-launch" disabled={!view.current} onClick={() => start(currentIndex)}>
+                  {log.length === 0
+                    ? 'Cast off'
+                    : log.length === crossings.length
+                      ? 'Sail the night watch'
+                      : 'Sail the next watch'}{' '}
+                  <span aria-hidden="true">→</span>
+                </button>
+              )}
+              {chartButton}
+            </div>
+            {!error && log.length > 0 && (
               <div className="bw-replays">
                 {log.map((_, i) => (
                   <button key={i} onClick={() => start(i)}>
@@ -384,38 +454,28 @@ export default function Breakwater() {
               2.85,
               s.mode === 'returning'
                 ? 'Returning'
-                : s.signal.received
+                : signal.received
                   ? 'Ferry · radio received'
                   : 'Ferry · no signal',
               'ferry',
             )}
-            {label(s.boat, 2.75, 'You', 'cutter')}
+            {label(s.boat, inEarshot ? -2.35 : 2.75, 'You', 'cutter')}
+            {s.mode === 'playing' && !signal.received && available > 0 && s.nearestBuoy < 0 && (probe.gap > 8 || probe.condition !== 'clear') && (
+              label({ x: (s.boat.x + probe.source.x) / 2, z: (s.boat.z + probe.source.z) / 2 }, 0.1,
+                probe.condition === 'clear' ? '✓' : '×', 'probe ' + probe.condition)
+            )}
             {s.buoys.map((buoy, i) =>
-              s.signal.reached.has(i + 1) ? null : (
-                <span key={i}>{label(buoy, 1.9, 'Offline', 'offline')}</span>
-              ),
+              <span key={i}>{label(buoy, -1.2, signal.reached.has(i + 1) ? '' + (i + 1) : (i + 1) + ' · Offline',
+                signal.reached.has(i + 1) ? 'relay' : 'offline')}</span>,
             )}
             {waypoint.current && label(waypoint.current, 0.08, '＋', 'waypoint')}
           </div>
+          <div className="bw-sonde">{readout()}</div>
           <section className="bw-instruments" aria-label="Cutter controls">
-            <div className="bw-radio" role="status">
-              {s.mode === 'returning'
-                ? 'Ferry turning for shelter'
-                : s.messageUntil > s.elapsed
-                  ? s.message
-                  : s.signal.received
-                    ? s.crewReady
-                      ? 'Captain acknowledging…'
-                      : 'Radio lit. The crew are still working aft.'
-                    : s.buoys.length === 0 && s.level > 0
-                      ? chart.briefing
-                      : s.buoys.length === 0
-                        ? 'Sail out from West Light. Lay your first buoy while the dotted line reaches you.'
-                        : 'Extend the lit chain to the ferry. Reefs block the signal.'}
-            </div>
+            <div className="bw-radio" role="status">{guidance()}</div>
             <div className="bw-command">
               <div className="bw-rack">
-                <small>Buoys aboard</small>
+                <small>Buoys<span> aboard</span></small>
                 <strong>
                   {chart.inventory - s.buoys.length} <i>/ {chart.inventory}</i>
                 </strong>
@@ -429,7 +489,7 @@ export default function Breakwater() {
               >
                 {s.nearestBuoy >= 0 ? 'Lift buoy' : 'Lay buoy'} <kbd>Space</kbd>
               </button>
-              {(chart.needsLookout || distance(s.boat, s.ferry) < 6.2) && (
+              {(chart.needsLookout || inEarshot) && (
                 <button
                   onClick={() => {
                     horn();
@@ -451,7 +511,7 @@ export default function Breakwater() {
         </>
       )}
       {drillOpen && <DepotDrill ref={drill} onExit={title} />}
-      {(s.mode === 'paused' || end) && !drillOpen && (
+      {(s.mode === 'paused' || end) && !drillOpen && !chartOpen && (
         <div className={'bw-modal' + (end ? ' bw-after-watch' : '')}>
           <article>
             <small>
@@ -473,6 +533,7 @@ export default function Breakwater() {
               </p>
             )}
             <button
+              autoFocus
               className="bw-launch"
               onClick={() => {
                 if (s.mode === 'paused') {
@@ -496,6 +557,7 @@ export default function Breakwater() {
               {s.mode === 'paused' && <button onClick={() => start(s.level)}>Restart watch</button>}
               {s.mode === 'won' && s.level === 1 && <button onClick={() => start(s.level)}>Replay this watch</button>}
               <button onClick={title}>{s.mode === 'won' && s.level === 2 ? 'Return to port' : 'Title screen'}</button>
+              {chartButton}
               {soundButton}
             </div>
           </article>

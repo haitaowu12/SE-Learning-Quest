@@ -1,128 +1,75 @@
-# Coffee Lab and Rail Quest
+# Coffee Lab and Harbour Line
 
-These two earlier episodes remain available through **Other episodes** in Asterfall, or the `#episodes` URL fragment. The Breakwater title screen also links to both episodes. See the root README for current development, testing and deployment instructions.
+Open [Learning Labs](https://haitaowu12.github.io/SE-Learning-Quest/#episodes) or use the `#episodes` route. Each episode has its own self-check. The menu also links to Skyline, Breakwater, the illustrated story and the classic RPG.
 
-SE Learning Quest is a public systems engineering learning platform. It teaches practical SE thinking through interactive, scenario-based episodes instead of abstract process lectures.
+## Coffee Service Systems Lab
 
-Built by [Tony Wu](https://tony-wu-home.web.app/) - systems engineering tools, assurance workflows, and learning simulations.
+A manager wants a faster coffee machine. Before agreeing, test whether faster brewing gets everyone to a meeting. The opening trial is optional. Use its results to justify the boundary of the service and decide what to measure during a longer pilot.
 
-Play the current GitHub Pages build: [SE Learning Quest](https://haitaowu12.github.io/SE-Learning-Quest/)
+### A trial to run in class
 
-## Learning Journey
+Six people arrive together at 08:56. One brewer serves them in order. Each wait includes brewing. A refill after the second cup stops service for two minutes unless someone stocked cups in advance. This fictional model keeps the rest of the morning fixed. It excludes walking time, equipment faults and variation between days.
 
-The platform is organized as a progression:
+1. Predict whether a faster brewer will get everyone to the 09:00 meeting. Compare the average wait with the number of people served on time.
+2. Return to the original brewer. Pre-stock cups. Ask who owns that task and how to tell whether it happened.
+3. Add two people. Identify the decision that met both goals with six people and now misses one. Record an assumption to test during the five-day pilot.
 
-- **EP1 teaches the lifecycle grammar.** Learners build one evidence thread through a simple coffee-service project: signal, need, requirement, architecture, interface control, RAMS, implementation, integration, proof, operations feedback, retirement, and gate recommendation.
-- **EP2 tests judgment under pressure.** Learners apply the same habits in a rail modernization campaign where decisions compound across stakeholders, interfaces, metrics, risk, assurance, sequencing, and operations readiness.
+| Trial | Mean wait | Served by 09:00 |
+|---|---:|---:|
+| Six people, 40 seconds per cup, refill | 220 s | 3 of 6 |
+| Six people, 25 seconds per cup, refill | 167.5 s | 4 of 6 |
+| Six people, 40 seconds per cup, pre-stocked | 140 s | 6 of 6 |
+| Eight people, 40 seconds per cup, pre-stocked | 180 s | 6 of 8 |
+| Eight people, 25 seconds per cup, pre-stocked | 112.5 s | 8 of 8 |
 
-The intent is not to memorize process names. The learner should finish with practical instincts for turning ambiguity into evidence-backed decisions before defects become rework, delay, safety exposure, and loss of stakeholder trust.
+The trial counts 180 seconds as passing the average target. A drink ready at exactly 09:00 meets the deadline. A faster brewer by itself leaves Lou and Sam late even though the mean passes. Ask what other evidence would support a purchase decision.
 
-## Episodes
+### The evidence pack
 
-### EP1: Coffee Service Systems Lab
+The eight lessons take the same service through framing, definition, architecture, implementation, integration, proof, operations and retirement. The learner can move between lessons freely.
 
-A beginner-first guided artifact lab for learners with little or no systems engineering background. The learner improves an office coffee service across a complete lifecycle by building a small portfolio of artifacts:
+To save or update a lesson, complete its practice, pass the misconception check and write a changed artifact note of at least 24 characters after trimming. Sorting, allocation, evidence audit and operational triage give feedback on each item. The inspection asks for the explicit mismatches, and sequencing checks each step. Retirement accepts a conditional pass or a hold while cleaning cover and support risk remain open. The learner should justify that choice in the note.
 
-- Frame the problem, system boundary, measures, and stakeholders.
-- Define stakeholder needs and testable system requirements.
-- Architect interfaces, RAMS assumptions, and trade evidence.
-- Implement controlled elements against the approved baseline.
-- Integrate the service through interface activation, defect handling, retest, and rollback.
-- Prove readiness through verification, transition, validation, and assurance evidence quality.
-- Operate and maintain the service using RAMS and support signals.
-- Retire the old service and decide a final gate recommendation with residual risk.
+The three rewrite fields each require 18 characters. Text checks only establish length. Review writing with the worked examples and rubrics. The artifact count records completion. Switching lessons resets the practice and misconception check, and keeps unsaved artifact drafts until the learner leaves the lab. Prior saved notes remain available.
 
-EP1 uses the ISO/IEC/IEEE 15288 technical processes as recurring evidence threads across one lifecycle case. It now runs through eight learning chapters: `Frame -> Define -> Architect -> Implement -> Integrate -> Prove -> Operate -> Retire`. Each chapter has a different activity mode so learners sort, rewrite, allocate, inspect, sequence, audit, triage, and recommend instead of repeating the same pattern.
+## Harbour Line Modernization
 
-### EP2: Harbour Line Modernization
+Seven chapters follow a rail project through framing, requirements, architecture, realization, integration, verification and validation. Commit a decision to reveal the rationale. Use **What if** to compare one alternative with the committed decision from the same starting measures. The comparison leaves the mission unchanged. Each measure stays between 0 and 100.
 
-The rail modernization campaign is the applied second episode for learners ready for a higher-context infrastructure scenario. EP2 focuses on lifecycle decisions in a transit program, including stakeholder alignment, interface ownership, assurance evidence, integration sequencing, validation, and operations readiness.
+Complete the tactical exercise to unlock the next chapter. The opening exercise requires exactly two distinct stakeholders. Other chapters ask learners to match evidence, sequence activities or triage launch concerns. An exercise can expose a gap and still allow progress. The debrief records that distinction.
 
-## Standards Approach
+### How ratings work
 
-The app uses original beginner-facing explanations and public learn-more links. Local handbook and standards notes may be used during content validation, but the public app does not reproduce proprietary handbook or standards text.
+The teaching model weights quality at 28%, trust at 20%, control of risk at 24% (100 minus exposure), delivery confidence at 16% and team capacity at 12%. It adds four points for a passed exercise or subtracts four for a failed exercise, then subtracts six per critical flag and rounds to the nearest integer.
 
-Public references used by the learner experience:
+| Rounded score | Base rating |
+|---|---|
+| 78 or above | Excellent |
+| 63–77 | Stable |
+| 48–62 | Fragile |
+| Below 48 | At Risk |
 
-- [SEBoK](https://sebokwiki.org/) for accessible systems engineering topic introductions.
-- [INCOSE Systems Engineering Handbook](https://www.incose.org/resources-publications/technical-publications/se-handbook/) for practitioner handbook context.
-- [ISO/IEC/IEEE 15288:2023](https://www.iso.org/standard/81702.html) for system life cycle process alignment.
+An open critical concern in the chapter or a failed final launch triage caps that chapter at **Fragile**. **At Risk** remains **At Risk**. This keeps earlier high measures from clearing an unresolved readiness decision. Measures carry forward across the campaign. The cap applies to the chapter that generated it, and the map retains each original chapter rating. These ratings support discussion in this fictional exercise.
 
-## Stack
+### Replay and storage
 
-- Phaser 4
-- TypeScript
-- Vite
-- DOM overlays for learner interface panels
-- JSON course, campaign, and episode manifests
-- Local browser storage for per-episode progress
-- GitHub Pages deployment from the static build
+**Replay Chapter** starts a separate attempt using the original chapter's initial measures. Compare final measures at the debrief. The saved chapter, campaign measures, unlocks and any active later mission stay unchanged. Leaving the replay discards it. Resuming a replay from an older save also isolates those decisions. Existing completed chapters keep their historical ratings.
 
-## Development
+Coffee notes, rail progress and self-check results use browser storage. If storage is unavailable, a warning appears and play can continue in memory. Refreshing or closing the page loses unsaved progress.
 
-Install dependencies:
+## Implementation and checks
 
-```bash
-npm ci
+The labs use React, TypeScript, native controls and CSS. The Vite build loads the route without starting a game renderer for the background. Case material lives in `src/data`, the trial and learner interface in `src/app`, and campaign state, scoring and progress in `src/game`.
+
+See the root README for setup and development. Focused checks cover the queue arithmetic, exercise feasibility, scoring, alternative choices, storage and replay behavior.
+
+```sh
+node --experimental-strip-types --test tests/labs-logic.test.ts
+npm run test:e2e -- tests/e2e/labs-journey.spec.ts
 ```
 
-Run locally:
+## Further reading
 
-```bash
-npm run dev
-```
+The lessons use original explanations and link to [SEBoK](https://sebokwiki.org/), the [INCOSE Systems Engineering Handbook](https://www.incose.org/resources-publications/technical-publications/se-handbook/) and [ISO/IEC/IEEE 15288](https://www.iso.org/standard/81702.html) for process context.
 
-Run tests:
-
-```bash
-npm run test
-```
-
-Build the static site:
-
-```bash
-npm run build
-```
-
-Preview the production build:
-
-```bash
-npm run preview
-```
-
-The Vite base path is `./`, so assets resolve under the repository path, a renamed fork, or a custom-domain root.
-
-## Project Structure
-
-```text
-src/
-  data/
-    episodes.json          Episode selector manifest
-    coffee-lab-course.json EP1 Coffee Service Systems Lab course content
-    coffee-lab-journey.ts  EP1 worked examples, case evidence, rubrics, and checks
-    campaign.json          EP2 Harbour Line Modernization
-  game/                    Lab progress, save, level, scoring, and campaign state logic
-  scenes/                  Episode selector, Coffee Lab, campaign, and DOM learner surfaces
-  styles/                  Shared UI styling
-  types/                   Shared TypeScript contracts
-public/
-  assets/coffee-lab/       EP1 visual atlas crops for lesson and episode imagery
-  motion/                  Static SVG motion posters and reduced-motion fallbacks
-hyperframes/
-  DESIGN.md                Motion identity for companion explainer assets
-  *.html                   HyperFrames source compositions for companion motion
-tests/
-  *.test.ts                Campaign, save, and content checks
-```
-
-## Public Release Checklist
-
-- EP1 and EP2 progress are stored separately.
-- Learner data contains no answer keys, facilitator controls, download promises, or local vault paths.
-- EP1 includes references and glossary-style reinforcement without copying standards text.
-- Motion assets include static SVG fallbacks and respect reduced-motion preferences.
-- Tests and build pass before deployment.
-
-## License
-
-MIT
+Built by [Tony Wu](https://tony-wu-home.web.app/). MIT license.

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { SignalTrace } from '../SignalTrace.tsx';
 import { Glyph, RouteDrawing } from './Art.tsx';
 import { dutyRoles } from './content-helpers.ts';
 import type { RecordState, Scene, Socket, TrialRun, VoyageAction } from './types.ts';
@@ -67,17 +68,43 @@ function SequenceBoard({ scene, record, onAction }: BoardProps) {
   })}</div>;
 }
 
-function Observations({ run, scene }: { run: TrialRun; scene: Scene }) {
+function Observations({ run, record, scene }: { run: TrialRun; record: RecordState; scene: Scene }) {
+  const [site, setSite] = useState('');
+  const receiver = scene.id === 'receiver';
+  // Begin where the exercised path broke. Do not silently substitute a quay
+  // when comparing the new shelter against the four original addresses.
+  const selected = run.observations.find(row => row.site === site)
+    ?? run.observations.find(row => row.perceived === false)
+    ?? run.observations[0];
+  const related = record.runs.filter(other => other !== run && other.observations.some(row => row.site === selected.site));
   return <section className={`vy-observations ${run.passed ? 'vy-met' : 'vy-gap'}`} aria-label="Exercise observations" aria-live="polite">
     <header><Glyph name={run.passed ? 'check' : 'eye'}/><div><h3>{run.passed ? 'Expected response observed' : 'An expected response is missing'}</h3><p>{scene.cases?.find(item => item.id === run.caseId)?.condition}</p></div></header>
     <p className="vy-trace-note">{run.note}</p>
-    <div className="vy-observation-rows">{run.observations.map(observation => <article className="vy-observation" key={observation.site}>
-      <div className="vy-site-name"><Glyph name="relay"/><strong>{observation.site}</strong><span>{observation.seconds === null ? '—' : `${observation.seconds} s`}</span></div>
-      <div className="vy-time-track" aria-hidden="true"><span style={{ width: `${Math.min(100, (observation.seconds ?? 0) / 90 * 100)}%` }}/><i/></div>
-      <div className="vy-evidence-chips"><span>Packet: {observation.received ? 'accepted' : run.caseId === 'replay' ? 'rejected' : 'not received'}</span><span>Perception: {observation.perceived === null ? 'not observed' : observation.perceived ? 'observed' : 'not observed'}</span></div>
-      <p>{observation.action}</p>
-    </article>)}</div>
-    <p className="vy-caption">{scene.id === 'receiver' ? 'Receiver timing is shown against the 90-second mission reference; it is not a measurement of local perception.' : 'Timing reference: 90 seconds from authenticated order to local warning.'} These traces are fictional case observations within the game.</p>
+    <section aria-label="Compare watch conditions" className="vy-compare">
+      <div role="group" aria-label="Trace one quay">{run.observations.map(row =>
+        <button type="button" key={row.site} aria-pressed={selected === row} onClick={() => setSite(row.site)}>{row.site}</button>
+      )}</div>
+      {[run, ...related].map(item => {
+        const row = item.observations.find(observation => observation.site === selected.site)!;
+        return <div key={item.caseId} className="vy-case-trace">
+          <strong>
+            {scene.cases?.find(exercise => exercise.id === item.caseId)?.label}
+            {row.seconds !== null && <span className="vy-time-readout">{row.seconds} s to {receiver ? 'receipt' : 'notice'}</span>}
+          </strong>
+          <SignalTrace reading={{ received: row.received, noticed: row.perceived, acted: row.held, replay: item.caseId === 'replay' }}/>
+        </div>;
+      })}
+      {related.length === 0 && <p>{receiver ? 'Receiver checks leave the crew response untested.' : 'Run another exercise that includes this quay to compare watches.'}</p>}
+    </section>
+    <div className="vy-observation-rows">{run.observations.map(row => {
+      return <article className="vy-observation" key={row.site}>
+        <div className="vy-site-name"><Glyph name="relay"/><strong>{row.site}</strong><span>{row.seconds !== null ? `${row.seconds} s` : '—'}</span></div>
+        <div className="vy-time-track" aria-hidden="true"><span style={{ width: `${row.seconds !== null ? Math.min(100, row.seconds / 90 * 100) : 0}%` }}/><i/></div>
+        <div className="vy-evidence-chips"><span>Packet: {row.received ? 'accepted' : run.caseId === 'replay' ? 'rejected' : 'not received'}</span><span>Perception: {row.perceived === null ? 'not observed (untested)' : row.perceived ? 'observed' : 'missed'}</span></div>
+        <p>{row.action}</p>
+      </article>;
+    })}</div>
+    <p className="vy-caption">{receiver ? 'Receiver timing uses the 90-second mission reference. It does not measure local perception.' : 'The bars show time to a perceived warning against the 90-second target. A dash means no perceived warning.'} These are fictional exercises.</p>
   </section>;
 }
 
@@ -94,7 +121,7 @@ function TrialBoard(props: BoardProps) {
         <Glyph name={symbol}/><strong>Run {exercise.label}</strong><span>{exercise.condition}</span><small>{run ? run.passed ? '✓ Expected response observed' : '△ Review the observations' : 'No observations yet'}</small>
       </button>;
     })}</div>
-    {active ? <Observations run={active} scene={scene}/> : <div className="vy-empty-trace"><Glyph name="eye"/><p>Fit a configuration, then run an exercise. The observation board will show what each quay received and what the exercise actually observed.</p></div>}
+    {active ? <Observations key={active.caseId} run={active} record={record} scene={scene}/> : <div className="vy-empty-trace"><Glyph name="eye"/><p>Fit a configuration, then run an exercise. The observation board will show what each quay received and what the exercise actually observed.</p></div>}
   </div>;
 }
 

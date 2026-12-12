@@ -14,7 +14,7 @@ import type {
 import { LevelManager } from './LevelManager.ts';
 import { SaveManager } from './SaveManager.ts';
 import { ScoringEngine } from './ScoringEngine.ts';
-import { applyMetricDelta, createMetricSnapshot } from './metricUtils.ts';
+import { applyMetricDelta, createMetricSnapshot, diffMetrics, METRIC_KEYS } from './metricUtils.ts';
 
 function generatePlayerId(): string {
   return `se_ops_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
@@ -32,7 +32,16 @@ export class GameManager {
   private state: CampaignState;
   private episodeId: string;
 
-  private constructor() {
+  readonly rehearsal: boolean;
+  memoryOnly = false;
+
+  private constructor(snapshot?: CampaignState) {
+    this.rehearsal = Boolean(snapshot);
+    if (snapshot) {
+      this.episodeId = snapshot.episodeId;
+      this.state = snapshot;
+      return;
+    }
     this.episodeId = this.levelManager.getSelectedEpisodeId();
     const loadResult = SaveManager.load(this.episodeId);
     this.state = loadResult.state ?? SaveManager.createDefaultState(generatePlayerId(), this.episodeId, loadResult.resetNotice);
@@ -57,7 +66,7 @@ export class GameManager {
   }
 
   selectEpisode(episodeId: string): boolean {
-    if (!this.levelManager.selectEpisode(episodeId)) return false;
+    if (this.rehearsal || !this.levelManager.selectEpisode(episodeId)) return false;
     this.episodeId = episodeId;
     const loadResult = SaveManager.load(episodeId);
     this.state = loadResult.state ?? SaveManager.createDefaultState(generatePlayerId(), episodeId, loadResult.resetNotice);
@@ -94,15 +103,38 @@ export class GameManager {
       return {
         ...progress,
         chapter,
-        active: this.state.currentChapterId === progress.chapterId,
+        active: this.state.activeMission?.chapterId === progress.chapterId,
       };
     });
+  }
+
+  // A replay starts with the recorded chapter inputs. It cannot compound a
+  // completed chapter's effects or overwrite a different in-progress chapter.
+  openChapter(chapterId: string, resume = false): GameManager | null {
+    const result = this.getChapterResult(chapterId);
+    if (!result) return this.startChapter(chapterId) ? this : null;
+    const metrics = createMetricSnapshot(result.finalMetrics);
+    for (const key of METRIC_KEYS) metrics[key] -= result.metricDelta[key] ?? 0;
+    const branch = new GameManager({
+      ...this.state,
+      metrics,
+      activeMission: null,
+      currentChapterId: null,
+    });
+    if (!branch.startChapter(chapterId)) return null;
+    // Older saves could contain a partially replayed chapter. Restore the
+    // decisions in the isolated run, with the original starting measures.
+    if (resume && this.state.activeMission?.chapterId === chapterId) {
+      for (const choice of this.state.activeMission.decisions) branch.chooseDecisionOption(choice.optionId);
+    }
+    return branch;
   }
 
   startChapter(chapterId: string): MissionState | null {
     if (!this.levelManager.isChapterUnlocked(chapterId, this.state)) {
       return null;
     }
+    if (!this.rehearsal && this.getChapterResult(chapterId)) return null;
     if (this.state.activeMission && this.state.activeMission.chapterId === chapterId) {
       return this.state.activeMission;
     }
@@ -146,7 +178,8 @@ export class GameManager {
   chooseDecisionOption(optionId: string): MissionState | null {
     const mission = this.state.activeMission;
     const chapter = this.getActiveChapter();
-    if (!mission || !chapter) return null;
+    if (!mission || !chapter || mission.awaitingSubgame) return null;
+    if (!this.rehearsal && this.getChapterResult(chapter.id)) return null;
     const decision = chapter.decisions[mission.decisionIndex];
     if (!decision) return mission;
     const option = decision.options.find((candidate) => candidate.id === optionId);
@@ -173,20 +206,21 @@ export class GameManager {
     rationale: string,
     consequence: ConsequencePayload,
   ): MissionState {
+    const metricsCurrent = applyMetricDelta(mission.metricsCurrent, consequence.metrics);
     const historyEntry: DecisionHistoryEntry = {
       decisionId,
       optionId,
       optionTitle,
       summary: optionSummary,
       rationale,
-      metricsApplied: consequence.metrics,
+      metricsApplied: diffMetrics(mission.metricsCurrent, metricsCurrent),
       appliedAt: new Date().toISOString(),
     };
 
     const nextMission: MissionState = {
       ...mission,
       decisionIndex: mission.decisionIndex + 1,
-      metricsCurrent: applyMetricDelta(mission.metricsCurrent, consequence.metrics),
+      metricsCurrent,
       decisions: mission.decisions.concat(historyEntry),
       conditions: consequence.set_condition
         ? Array.from(new Set(mission.conditions.concat(consequence.set_condition)))
@@ -211,7 +245,8 @@ export class GameManager {
   completeSubgame(response: string[] | Record<string, string>): ChapterResult | null {
     const mission = this.state.activeMission;
     const chapter = this.getActiveChapter();
-    if (!mission || !chapter) return null;
+    if (!mission || !chapter || !mission.awaitingSubgame) return null;
+    if (!this.rehearsal && this.getChapterResult(chapter.id)) return null;
 
     const subgameResult = this.evaluateSubgame(chapter, response);
     const updatedMission: MissionState = {
@@ -264,7 +299,10 @@ export class GameManager {
   private evaluatePrioritySubgame(spec: PrioritySubgameSpec, response: string[] | Record<string, string>): SubgameResult {
     const selections = Array.isArray(response) ? response.slice().sort() : [];
     const correct = spec.correctIds.slice().sort();
-    const score = selections.filter((selection) => correct.includes(selection)).length / correct.length;
+    const valid = selections.length === spec.maxSelections &&
+      new Set(selections).size === selections.length &&
+      selections.every((id) => spec.options.some((option) => option.id === id));
+    const score = valid ? selections.filter((selection) => correct.includes(selection)).length / correct.length : 0;
     const passed = score >= 1;
     return {
       subgameId: spec.id,
@@ -295,7 +333,7 @@ export class GameManager {
   private evaluateSequenceSubgame(spec: SequenceSubgameSpec, response: string[] | Record<string, string>): SubgameResult {
     const steps = Array.isArray(response) ? response : [];
     const matches = steps.filter((step, index) => step === spec.correctOrder[index]).length;
-    const score = matches / spec.correctOrder.length;
+    const score = steps.length === spec.correctOrder.length ? matches / spec.correctOrder.length : 0;
     const passed = score >= 1;
     return {
       subgameId: spec.id,
@@ -327,12 +365,12 @@ export class GameManager {
   }
 
   resetCampaign(): void {
-    SaveManager.reset(this.episodeId);
+    if (this.rehearsal) return;
     this.state = SaveManager.createDefaultState(generatePlayerId(), this.episodeId);
     this.save();
   }
 
   private save(): void {
-    SaveManager.save(this.state);
+    if (!this.rehearsal) this.memoryOnly = !SaveManager.save(this.state);
   }
 }

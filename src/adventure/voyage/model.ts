@@ -43,10 +43,15 @@ export function simulateTrial(state: VoyageState, caseId: string): TrialRun {
     const missing = scene.id === 'winter' && record.choices.scope !== 'five' && index === 4;
     const received = !missing && !(replay && rejectsReplay);
     const obscured = scene.id === 'warning' && warning === 'exposed' && night && index === 0;
-    const seconds = received ? [44, 32, 40, 48, 58][index] + (northRelayRoute ? 8 : 0) + (rough ? 18 : night ? 12 : 0) + (!receiver && warning === 'lookout' ? 2 : 0) + (scene.id === 'winter' && priorChoice(state, 'shelter', 'approach') === 'parallel' ? 2 : 0) : null;
+    // Receiver exercises time packet acceptance. Field exercises time the first
+    // perceived warning, so a hidden lantern cannot supply a field time.
+    const seconds = received && !obscured ? [44, 32, 40, 48, 58][index] + (northRelayRoute ? 8 : 0) + (rough ? 18 : night ? 12 : 0) + (!receiver && warning === 'lookout' ? 2 : 0) + (scene.id === 'winter' && priorChoice(state, 'shelter', 'approach') === 'parallel' ? 2 : 0) : null;
     return {
       site: sites[index], received, seconds,
       perceived: receiver ? null : received && !obscured,
+      // The field crew follows the agreed HOLD instruction in this case.
+      // No person is observed during a receiver-only exercise.
+      held: receiver ? null : !missing && !obscured,
       action: receiver ? replay ? rejectsReplay ? 'Expired order rejected' : 'Expired order accepted again' : 'Packet accepted; people not observed' : missing ? 'No addressed warning' : obscured ? 'Crew did not see the warning' : 'Crew holds for keeper instruction',
     };
   });
@@ -60,7 +65,7 @@ export function simulateTrial(state: VoyageState, caseId: string): TrialRun {
     ? replay ? 'Expected result: reject the expired replay. No local warning should be issued.' : caseId === 'outage'
       ? `Receiver-only observation: ${receiverOutagePath} carried the test packet with the west link unavailable. Perception and local action have not been exercised here.`
       : 'Receiver observations only. Perception and action have not been exercised here.'
-    : 'Local warning and crew action observed at the listed positions in this authored exercise.' };
+    : 'Field observers checked the local warning and the crew response at each listed quay.' };
 }
 
 export function assessRecord(state: VoyageState): string[] {

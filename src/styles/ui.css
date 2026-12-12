@@ -1,50 +1,34 @@
-:root {
-  --bg: #f7f5f1;
-  --text: #292938;
-  --font-body: "Space Grotesk", sans-serif;
-  --font-heading: "Syne", sans-serif;
-}
-
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-html,
-body {
-  background: var(--bg);
-  color: var(--text);
+body[data-app="legacy"] {
+  --font-body: "Avenir Next", system-ui, sans-serif;
+  --font-heading: var(--font-body);
+  background: #f1f4f7;
+  color: #242f47;
   font-family: var(--font-body);
   margin: 0;
-  min-height: 100vh;
-  min-height: 100dvh;
-  overflow: hidden;
   padding: 0;
+  overflow: hidden;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
 }
-
-#game-container,
-#ui-root {
-  height: 100%;
-  inset: 0;
-  position: fixed;
+body[data-app="legacy"] #game-container { display: none; }
+body[data-app="legacy"] #ui-root {
+  background: #f1f4f7;
+  height: 100dvh;
   width: 100%;
+  position: fixed;
+  inset: 0;
+  overflow: auto;
+  pointer-events: auto;
 }
-
-#game-container canvas {
-  display: block;
+.quest-app,
+.quest-app *,
+.quest-app *::before,
+.quest-app *::after {
+  box-sizing: border-box;
 }
-
-#ui-root {
-  z-index: 10;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  .quest-app *,
+  .quest-app *::before,
+  .quest-app *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;

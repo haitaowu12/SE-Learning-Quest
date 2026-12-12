@@ -8,7 +8,12 @@ function unique(values: string[]): string[] {
 }
 
 export class CoffeeLabProgressManager {
+  private static volatile: CoffeeLabProgressState | null = null;
+
+  static get memoryOnly() { return this.volatile !== null; }
+
   static load(course: CoffeeLabCourse): CoffeeLabProgressState {
+    if (this.volatile?.courseId === course.id) return this.volatile;
     const fallback = this.createDefault(course);
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -32,10 +37,13 @@ export class CoffeeLabProgressManager {
   }
 
   static save(progress: CoffeeLabProgressState): void {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({
-      ...progress,
-      updatedAt: new Date().toISOString(),
-    }));
+    const next = { ...progress, updatedAt: new Date().toISOString() };
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      this.volatile = null;
+    } catch {
+      this.volatile = next;
+    }
   }
 
   static visit(course: CoffeeLabCourse, unitId: string): CoffeeLabProgressState {
@@ -66,7 +74,6 @@ export class CoffeeLabProgressManager {
   }
 
   static reset(course: CoffeeLabCourse): CoffeeLabProgressState {
-    localStorage.removeItem(STORAGE_KEY);
     const progress = this.createDefault(course);
     this.save(progress);
     return progress;

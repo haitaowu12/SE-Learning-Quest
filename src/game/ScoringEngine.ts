@@ -31,7 +31,7 @@ function buildHeadline(rating: ChapterRating, chapter: CampaignChapter): string 
     case 'Stable':
       return `${chapter.brief.title} stayed on track with manageable tension.`;
     case 'Fragile':
-      return `${chapter.brief.title} advanced, but several seams remain exposed.`;
+      return `${chapter.brief.title} needs further evidence.`;
     case 'At Risk':
       return `${chapter.brief.title} moved forward on paper while risk accumulated underneath.`;
   }
@@ -43,9 +43,18 @@ export class ScoringEngine {
     const subgameBonus = mission.subgameResult?.passed ? 4 : -4;
     const criticalPenalty = mission.criticalFlags.length * 6;
     const outcomeScore = Math.round(baseScore + subgameBonus - criticalPenalty);
-    const rating = determineRating(outcomeScore);
+    const measured = determineRating(outcomeScore);
+    // Averages cannot close an explicit critical concern or clear the launch
+    // exercise. This caps this chapter only. An At Risk result stays At Risk.
+    const readinessGap = chapter.subgame.type === 'triage' && !mission.subgameResult?.passed;
+    const blocked = mission.criticalFlags.length > 0 || readinessGap;
+    const rating = blocked && measured !== 'At Risk' ? 'Fragile' : measured;
     const strongPath = rating === 'Excellent' || rating === 'Stable';
-    const summary = strongPath ? chapter.debrief.strongSummary : chapter.debrief.weakSummary;
+    const summary = readinessGap
+      ? 'Review the launch decisions. The rollback rehearsal, controller training and display issue need different responses.'
+      : mission.criticalFlags.length > 0
+        ? 'A decision left a critical concern open. Trace the choice in the debrief and try a different approach on replay.'
+        : strongPath ? chapter.debrief.strongSummary : chapter.debrief.weakSummary;
 
     return {
       chapterId: chapter.id,

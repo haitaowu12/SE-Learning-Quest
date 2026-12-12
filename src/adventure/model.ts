@@ -125,10 +125,15 @@ export function parseChapterSave(raw: string): ChapterSave {
 
 export function objective(s: Chapter): string {
   if (s.complete) return 'You earned Mara’s trust. Sera’s trail leads to the Brass Quarter.';
-  if (s.place === 'workshop') return canLeaveWorkshop(s) ? 'Follow Sera’s trail. Meet Mara at Lower Quay.' : 'Inspect the green lamp and Sera’s voice crystal.';
+  if (s.place === 'workshop') {
+    if (canLeaveWorkshop(s)) return 'Find Mara, the pilot at Lower Quay.';
+    if (s.clues.includes('lamp')) return 'Play Sera’s crystal to hear where she went.';
+    if (s.clues.includes('crystal')) return 'Inspect the green lamp for the tower record.';
+    return 'Inspect the green lamp and play Sera’s crystal.';
+  }
   if (s.place === 'quay') {
     if (!s.clues.includes('mara')) return 'Talk to Mara beside her ferry.';
-    if (!s.observed) return 'Try the old bell. Watch the crew, not just the lamp.';
+    if (!s.observed) return 'Try the old bell. Watch what the crew do.';
     if (!s.clues.includes('crew')) return 'Look at the crew. What made the warning hard to notice?';
     return 'Go with Mara to the warning station.';
   }

@@ -4,13 +4,13 @@ Firebase Hosting is the primary destination for future releases. Use the checked
 
 ## Requirements
 
-Firebase Hosting serves the contents of `dist/`. Breakwater, Asterfall and the earlier episodes run entirely in the browser. Signal Floor loads at `/signal-floor/` and uses its public room service for multiplayer. The [Signal Floor host guide](../leadership/README.md) covers the function, room storage and local server.
+Firebase Hosting serves the contents of `dist/`. Skyline, Breakwater, Asterfall and the earlier episodes run entirely in the browser. Signal Floor loads at `/signal-floor/` and uses its public room service for multiplayer. The [Signal Floor host guide](../leadership/README.md) covers the function, room storage and local server.
 
 The tested toolchain baseline is Node 22.18 and the committed npm lockfile. `npm ci` is the supported reproducible installation command. A browser must support JavaScript modules, modern DOM APIs and (for automatic persistence) local storage. Export remains available when storage is restricted.
 
 ## Integrate code without publishing
 
-Pull requests, pushes to `main`, and manual runs with `publish` left false execute validation without deploying. A passing check or merge is not a publication instruction or a record of human usability acceptance. The October 3 continuation keeps the actual-user and learning-outcome evidence gates open.
+The legacy Pages workflow validates pull requests, pushes to `main` and ordinary manual runs without deploying to Pages. The separate Firebase workflow can publish a successful push to `main`. Use a review branch for code-only work. A passing check or merge is not a publication instruction or a record of human usability acceptance. The October 3 continuation keeps the actual-user and learning-outcome evidence gates open.
 
 ## Publish this repository or a fork
 
@@ -46,7 +46,7 @@ npm run test:e2e
 
 ## Assets, storage and updates
 
-The RPG loads separately from the legacy Phaser episode chunk. That optional chunk remains larger than Vite’s default 500 KB warning threshold; it does not load for the Asterfall campaign. The default game includes its complete campaign content so play after load has no content-fetch dependency.
+The Breakwater chunk includes its 3D renderer and exceeds the default 500 kB warning threshold. Opening Skyline, either RPG or the labs directly does not request that chunk. The labs use native controls and CSS for the backdrop.
 
 Saves are local to browser and deployment path. Moving a project or changing its URL does not automatically transfer browser storage; players should export at the old location and import at the new one. The runtime does not register a service worker, so it makes no promise of a first-time offline launch. After the app and its chunks load, campaign actions do not need a backend.
 

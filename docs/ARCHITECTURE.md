@@ -2,11 +2,19 @@
 
 ## Static application
 
-Vite emits an HTML entry point and relative JavaScript/CSS assets into `dist/`. The default route lazily loads the Asterfall React application. `#episodes` lazily loads the two existing educational episodes and their Phaser shell. Asterfall does not load Phaser or the earlier episodes’ image assets during its normal journey. No runtime request to a third-party service is needed to play.
+Vite emits an HTML entry point and relative JavaScript/CSS assets into `dist/`. The router loads each game on demand. The empty hash opens Breakwater. Its 3D harbour and its fallback chart share the same watch simulation. The untimed Chart room reuses the radio model. Skyline uses an SVG scene and the same trip trace for playback, comparison and its written log. Coffee Lab and Harbour Line share a React shell and use native controls. The single-player games run from static files. The separate Signal Floor client connects to its room service for multiplayer.
+
+| Route | Source and behavior |
+| --- | --- |
+| `#skyline` | [Quay model and facilitation](SKYLINE.md) |
+| `#breakwater` | [Watches, charts and practice](BREAKWATER.md) |
+| `#adventure` and its subroutes | [Illustrated chapters and recorded observations](ILLUSTRATED_CAMPAIGN.md) |
+| `#episodes` | [Queue trial and rail decisions](LEGACY_EPISODES.md) |
+| `#classic` or `#asterfall` | The 24-quest RPG detailed below |
 
 The public reference links open only when a player follows them. Downloading an export creates a local browser Blob; importing reads a local user-selected file. The preview server in `scripts/` is for development and automated acceptance, not part of production deployment.
 
-## Content and transitions
+## Classic campaign content and transitions
 
 `Quest` data holds the story and educational material. The engine does not embed individual quest answer keys or title-specific transitions. The campaign array is in topological order; prerequisites determine which quests are open. q02 and q03 can be completed in either order after q01, and q04 waits for both. Later quests form a connected chain.
 
@@ -38,6 +46,6 @@ Text scaling uses relative units and collapses layouts as text grows. System and
 
 ## Extending safely
 
-A later campaign can reuse the typed quest, decision, puzzle and derived-state patterns. It needs a separate campaign identifier/storage namespace, its own ordered content/catalog, a defined progression policy, and evidence of save compatibility. The current entry point intentionally assembles one complete campaign rather than exposing an unimplemented campaign selector. Split substantial new UI features into components instead of growing the existing screen module indefinitely.
+A later campaign can reuse the typed quest, decision, puzzle and derived-state patterns. It needs a separate campaign identifier/storage namespace, its own ordered content/catalog, a defined progression policy, and evidence of save compatibility. Add the game to the route table and link it from the relevant menus. Split substantial new UI features into components instead of growing the existing screen module indefinitely.
 
 Content integrity, pure transition tests, save replay tests and browser playthroughs cover different failure modes. Keep all four. A passing identifier map does not demonstrate correct or sufficient teaching; curriculum changes also require a review of actual scenario evidence, conclusions and trade-offs.

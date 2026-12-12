@@ -1,0 +1,199 @@
+.av-opening {
+  background: radial-gradient(ellipse at 80% 10%, #fffbec, transparent 55%), #f6efdf;
+  font-size: 16px;
+  color: #292e4b;
+  --av-paper: #fffaf0;
+  --av-gold: #9e5429;
+  --av-muted: #555368;
+  --av-border: #d4c6ae;
+}
+.av-opening.av-large-text { font-size: 20px }
+.av-opening .av-header { min-height: 65px; padding-block: 8px; background: #202742; border-bottom: 2px solid #dcaa60 }
+.av-opening .av-header nav a { font-size: .88rem }
+.av-opening .av-preview { font-size: .9em; color: #f3debb }
+.av-opening .av-main { max-width: 1470px; padding: 24px clamp(18px, 3.2vw, 52px) }
+.av-opening .av-intro { font-size: 1em }
+.av-opening .av-title-row h1 { font-size: clamp(1.9em, 3.5vw, 3.1em); line-height: 1.02; margin: 0 0 10px }
+.av-opening .av-title-row { margin-bottom: 22px }
+.av-opening .av-party > span { font-size: .85em }
+.av-opening .av-party strong { font-size: 1.15em }
+.av-opening .av-party .av-portrait { width: 57px; height: 57px }
+.av-opening button:focus-visible, .av-opening a:focus-visible { outline: 3px solid #934723; outline-offset: 4px }
+.av-opening .av-header :focus-visible { outline-color: #ffdb85 }
+.av-spread { display: grid; grid-template-columns: minmax(0, 1fr) clamp(340px, 31vw, 430px); column-gap: clamp(22px, 3.1vw, 45px); align-items: start }
+.av-opening .av-scene {
+  background: #fff9e9;
+  border: none;
+  border-radius: 17px;
+  box-shadow: 0 1px 0 #8b654c66, 0 14px 32px -14px #321a4266;
+  scroll-margin-top: 14px;
+}
+.av-opening .av-scene-canvas { animation: av-reveal .38s ease both }
+.av-target {
+  position: absolute;
+  bottom: 6%;
+  left: var(--x);
+  width: 29.5%;
+  height: 62%;
+  display: flex;
+  justify-content: center;
+  align-items: end;
+  color: #fff5db;
+  border: none;
+  transform: translateX(-50%);
+  padding: 0;
+  background: transparent;
+  border-radius: 20%;
+}
+.av-target span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-radius: 100px;
+  border: 1.5px solid #fdd886;
+  background: #252845;
+  box-shadow: 0 4px 0 #1f1a32aa, 0 4px 22px #ffe09330;
+  font-weight: 650;
+  padding: .46em .83em;
+  font-size: clamp(.82em, 1.16vw, 1.05em);
+  transition: transform .18s ease, background .18s ease;
+}
+.av-target .av-icon { width: 1.25em; height: 1.25em }
+.av-target[aria-description] span { background: #fff1ca; color: #34344d }
+.av-target:hover span, .av-target:focus-visible span { transform: translateY(-4px); background: #ffd585; color: #2b2f48 }
+.av-target:active span { transform: translateY(3px) }
+.av-opening .av-target:focus-visible { outline-color: #fff3d8; box-shadow: inset 0 0 30px #ffbf5b77 }
+.av-shift {
+  position: absolute;
+  bottom: 4%;
+  left: 3%;
+  color: #fff7dd;
+  background: #282b49;
+  padding: 7px 14px;
+  font-size: .88em;
+  border-radius: 6px;
+  font-weight: 600;
+}
+.av-result { padding: 12px 9px }
+.av-bell { display: flex; align-items: center; gap: 16px; padding: 13px 18px; font-size: .92em }
+.av-bell span { flex: 1 }
+.av-brief { display: flex; flex-direction: column; gap: 14px; padding-top: 6px; min-width: 0 }
+.av-brief h2 { margin: 0; font-size: 1.55em; letter-spacing: -.015em; line-height: 1.15 }
+.av-brief p { margin: 0; line-height: 1.55 }
+.av-brief .av-kicker { color: #7c4927; font-size: .83em; margin-bottom: 0!important }
+.av-brief .av-scope { font-size: .9em; color: var(--av-muted) }
+.av-dialogue { display: flex; align-items: start; gap: 15px; padding-bottom: 22px; border-bottom: 1px solid var(--av-border) }
+.av-dialogue .av-portrait { width: 66px; height: 66px; box-shadow: 0 3px 0 #c4b395 }
+.av-dialogue strong { color: #8e461c; text-transform: uppercase; font-size: .8em; font-weight: 750; letter-spacing: .12em }
+.av-dialogue h2 { margin: 4px 0 10px }
+.av-task { display: flex; align-items: center; gap: 14px; color: #333758; padding: 5px 0 }
+.av-task .av-icon { color: var(--av-gold); width: 30px; height: 30px }
+.av-next { display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
+.av-next .av-button { padding: .65em .45em; font-size: .9em }
+.av-at-night { top: 4%; bottom: auto }
+.av-night-actions .av-target { --x: 25%; width: 28%; height: 58% }
+.av-night-actions .av-target + .av-target { --x: 55% }
+.av-night-actions .av-target[aria-pressed=true] span { background: #fff1ca; color: #34344d; box-shadow: 0 0 0 3px #a96627 }
+.av-opening .av-button {
+  border-radius: 9px;
+  font-size: 1em;
+  font-weight: 650;
+  min-height: 48px;
+  padding: .65em 1em;
+}
+.av-opening .av-button.av-primary { color: #fff9e5; background: #394576 }
+.av-opening .av-button.av-primary:disabled { background: #dbd4c8; color: #585463; opacity: 1; box-shadow: none; border-color: #c6b9a3 }
+.av-opening .av-button.av-primary:not(:disabled):hover { background: #242f5b }
+.av-opening .av-button.av-primary:not(:disabled):active { translate: 0 2px; box-shadow: none }
+.av-brief-links { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px }
+.av-opening .av-text-button { color: #404873; min-height: 44px; font-size: .88em; padding: 6px 0 }
+.av-departure .av-button { display: flex; margin-top: 20px }
+.av-departure p { margin: 12px 0 }
+.av-tools { display: flex; flex-direction: column; gap: 10px }
+.av-tools h2 { font-size: 1.16em; letter-spacing: 0 }
+.av-choices { display: grid; grid-auto-columns: minmax(0,1fr); grid-auto-flow: column; gap: 8px; margin-bottom: 4px }
+.av-choices button { display: flex; gap: 6px; align-items: center; justify-content: center; padding: 9px 5px; min-height: 54px; border: 1px solid #c8b8a3; border-radius: 9px; line-height: 1.25; font-size: .9em; background: #fffdfa; color: #3a425f }
+.av-choices button[aria-pressed=true] { border-color: #415488; box-shadow: inset 0 0 0 1.5px #415488; background: #e3e8f9; color: #293662 }
+.av-choices button:hover:not(:disabled) { border-color: #9b6127 }
+.av-choices .av-icon { width: 24px; height: 24px }
+.av-tools + .av-button { margin-top: 3px }
+.av-opening .av-satchel { margin-top: 28px; border-top: 1px solid var(--av-border); display: flex; flex-wrap: wrap; align-items: center; gap: 14px }
+.av-opening .av-satchel h2 { font-size: .94em; margin: 0 }
+.av-opening .av-satchel h2 > span { font-size: .88em; background: #e1d5bf }
+.av-opening .av-satchel p { font-size: .94em; margin: 0; color: var(--av-muted) }
+.av-opening .av-satchel button { font-size: .86em; background: #fff9e9; border-color: #bca98c; color: #434767 }
+.av-opening .av-evidence-board { margin-top: 18px; min-width: 0 }
+.av-opening .av-evidence-board h2 { font-size: 1.42em }
+.av-opening .av-evidence-board p { font-size: .93em; color: #524d61 }
+.av-opening .av-evidence-board [data-finish] { margin-top: 16px; width: 100% }
+.av-opening .av-evidence-cards small { font-size: .83em }
+.av-opening .av-evidence-cards strong, .av-opening .av-claims span, .av-opening .av-claims strong { font-size: .94em }
+.av-opening .av-claims strong { color: #5d522a }
+.av-exits { display: flex; gap: 18px; margin-top: 19px; color: #454a68; font-size: .9em }
+.av-exits a { display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: 4px }
+.av-spin { animation: av-spin .95s linear }
+.av-pip-eyes { transform-origin: center; transform-box: fill-box; animation: av-blink 6s infinite }
+.av-floating { animation: av-drift 3s ease-in-out infinite }
+.av-recording { animation: av-recording 1s ease both }
+.av-ray { animation: av-ray 1.5s linear infinite }
+.av-stack { transition: translate .35s ease }
+.av-stack-moved { translate: 0 320px }
+@keyframes av-reveal { from { opacity: .6; transform: scale(1.02) } }
+@keyframes av-blink { 0%, 88%, 94%, 100% { transform: scaleY(1) } 91% { transform: scaleY(.08) } }
+@keyframes av-drift { 50% { translate: 0 -9px } }
+@keyframes av-recording { from { stroke-dashoffset: 72 } }
+@keyframes av-ray { to { stroke-dashoffset: -108 } }
+@keyframes av-spin { to { transform: rotate(270deg) } }
+@media (max-width: 1120px) {
+  .av-spread { grid-template-columns: minmax(0,1fr) 325px; column-gap: 22px }
+  .av-dialogue .av-portrait { width: 52px; height: 52px }
+  .av-choices button { flex-direction: column }
+  .av-opening .av-party { display: none }
+}
+@media (max-width: 890px) {
+  .av-spread { display: flex; flex-direction: column; gap: 17px }
+  .av-spread > * { width: 100% }
+  .av-opening .av-main { padding-top: 18px; max-width: 700px }
+  .av-opening .av-title-row { margin-bottom: 14px }
+  .av-brief { gap: 10px; padding-top: 0 }
+  .av-brief h2 { font-size: 1.25em }
+  .av-dialogue { padding-bottom: 11px; gap: 12px }
+  .av-dialogue h2 { margin: 2px 0 6px }
+  .av-dialogue p { line-height: 1.4 }
+  .av-tools { gap: 8px }
+  .av-tools h2 { font-size: 1.06em }
+  .av-choices button { flex-direction: row }
+  .av-opening .av-evidence-board { margin: 0 }
+  .av-opening .av-satchel { margin-top: 15px }
+}
+@media (max-width: 540px) {
+  .av-opening .av-header { min-height: 56px; padding: 6px 12px; gap: 7px }
+  .av-opening .av-brand { gap: 7px }
+  .av-opening .av-brand small { font-size: 9px }
+  .av-opening .av-header nav { gap: 4px }
+  .av-opening .av-header nav button { width: 40px; justify-content: center }
+  .av-opening .av-main { padding: 14px 11px }
+  .av-opening .av-title-row h1 { font-size: 1.68em; margin-bottom: 6px }
+  .av-opening .av-intro { font-size: .9em; line-height: 1.38 }
+  .av-opening .av-title-row { margin-bottom: 12px }
+  .av-opening .av-scene { border-radius: 12px }
+  .av-target { width: 31%; bottom: 4% }
+  .av-target span { padding: 6px 5px; gap: 1px; font-size: clamp(11px, 3.12vw, 14px); line-height: 1.2 }
+  .av-target .av-icon { width: 1em }
+  .av-shift { font-size: .75em; padding: 4px 8px }
+  .av-choices button { font-size: .86em; min-height: 46px }
+  .av-choices .av-icon { width: 21px; height: 21px }
+  .av-opening .av-satchel { gap: 10px }
+  .av-bell { flex-wrap: wrap; gap: 8px; padding: 10px; font-size: .81em }
+  .av-result { padding: 10px 4px }
+  .av-result .av-trace li { font-size: .76em }
+  .av-opening .av-evidence-cards button { padding: 10px 5px }
+  .av-opening .av-evidence-cards small { font-size: .85em }
+}
+.av-opening.av-large-text .av-choices button { flex-direction: column; font-size: .91em; overflow-wrap: anywhere }
+@media (max-width: 370px) {
+  .av-opening .av-brand > .av-icon { display: none }
+  .av-choices button { flex-direction: column }
+  .av-target span { padding-inline: 4px; font-size: 11px }
+}

@@ -30,8 +30,13 @@ function extractExamResults(value: unknown): Record<string, ExamResult> {
 }
 
 export class LearnerProgressManager {
+  private static volatile: LearnerProgress | null = null;
+
+  static get memoryOnly() { return this.volatile !== null; }
+
   static load(course: CoffeeLabCourse, campaign: CampaignState): LearnerProgress {
     const fallback = this.create(course, campaign);
+    if (this.volatile) return { ...this.volatile, coffeeLab: fallback.coffeeLab, campaign };
     try {
       const raw = localStorage.getItem(LEARNER_PROGRESS_KEY);
       if (!raw) return fallback;
@@ -93,9 +98,12 @@ export class LearnerProgressManager {
   }
 
   private static save(progress: LearnerProgress): void {
-    localStorage.setItem(LEARNER_PROGRESS_KEY, JSON.stringify({
-      ...progress,
-      updatedAt: new Date().toISOString(),
-    }));
+    const next = { ...progress, updatedAt: new Date().toISOString() };
+    try {
+      localStorage.setItem(LEARNER_PROGRESS_KEY, JSON.stringify(next));
+      this.volatile = null;
+    } catch {
+      this.volatile = next;
+    }
   }
 }
