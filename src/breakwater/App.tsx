@@ -1,3 +1,4 @@
+import { GamesLink } from '../app/GamesLink.tsx';
 import { useEffect, useReducer, useRef, useState } from 'react';
 import { CoastChart } from './CoastChart.ts';
 import type { HarbourView } from './CoastChart.ts';
@@ -379,13 +380,7 @@ export default function Breakwater() {
           <header className="bw-mast">
             <span className="bw-mark">≈</span> ASTERFALL <span className="bw-separator">/</span> COAST
             RADIO
-            <a className="bw-skyline" href="#skyline">
-              <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                <rect x="5" y="2.5" width="14" height="15" rx="4" />
-                <path d="M5 10H19M12 3V10M8 17L5 22M16 17L19 22M7 20H17M8 14h2m4 0h2" />
-              </svg>
-              Skyline
-            </a>
+            <GamesLink />
           </header>
           <section className="bw-cover">
             <div className="bw-rule" />
@@ -425,10 +420,9 @@ export default function Breakwater() {
           </section>
           <footer className="bw-footer">
             <nav aria-label="Other games">
-              <a href="https://asterfall.web.app/signal-floor/">Signal Floor</a>
+              <a href="#skyline">Skyline</a>
               <a href="#classic">Classic</a>
               <a href="#adventure">Illustrated story</a>
-              <a href="#episodes">Learning labs</a>
             </nav>
             <a href="https://tony-wu-home.web.app/">Tony Wu</a>
           </footer>
@@ -559,6 +553,7 @@ export default function Breakwater() {
               <button onClick={title}>{s.mode === 'won' && s.level === 2 ? 'Return to port' : 'Title screen'}</button>
               {chartButton}
               {soundButton}
+              <GamesLink />
             </div>
           </article>
         </div>

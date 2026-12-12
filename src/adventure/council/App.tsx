@@ -1,3 +1,4 @@
+import { GamesLink } from '../../app/GamesLink.tsx';
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { Icon, Portrait } from '../Art.tsx';
@@ -130,7 +131,7 @@ export default function CouncilApp() {
     <header className="av-header">
       <a className="av-brand" href="#adventure"><Icon name="star"/><span>ASTERFALL<small>THE LAST RELAY</small></span></a>
       <span className="av-preview">Illustrated RPG · Chapter two</span>
-      <nav aria-label="Journey tools"><button aria-label="Crossing journal" disabled={!save} onClick={() => setModal('journal')}><Icon name="book"/><span>Journal</span></button><button aria-label="Save & settings" onClick={() => setModal('settings')}><Icon name="settings"/><span>Save & settings</span></button><a href="#adventure">Chapter one</a><a href="#classic">Classic ↗</a></nav>
+      <nav aria-label="Journey tools"><button aria-label="Crossing journal" disabled={!save} onClick={() => setModal('journal')}><Icon name="book"/><span>Journal</span></button><button aria-label="Save & settings" onClick={() => setModal('settings')}><Icon name="settings"/><span>Save & settings</span></button><a href="#adventure">Chapter one</a><a href="#classic">Classic ↗</a><GamesLink /></nav>
     </header>
     {notice && <div className="av-notice" role="alert"><span>{notice}</span><button onClick={() => setModal('settings')}>Save & recovery</button></div>}
     <main className="av-main">

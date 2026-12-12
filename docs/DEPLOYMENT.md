@@ -4,7 +4,7 @@ Firebase Hosting is the primary destination for future releases. Use the checked
 
 ## Requirements
 
-Firebase Hosting serves the contents of `dist/`. Skyline, Breakwater, Asterfall and the earlier episodes run entirely in the browser. Signal Floor loads at `/signal-floor/` and uses its public room service for multiplayer. The [Signal Floor host guide](../leadership/README.md) covers the function, room storage and local server.
+Firebase Hosting serves the contents of `dist/`. Skyline, Deep Signal, Breakwater, Asterfall and the earlier episodes run entirely in the browser. Signal Floor loads at `/signal-floor/` and uses its public room service for multiplayer. The [Signal Floor host guide](../leadership/README.md) covers the function, room storage and local server.
 
 The tested toolchain baseline is Node 22.18 and the committed npm lockfile. `npm ci` is the supported reproducible installation command. A browser must support JavaScript modules, modern DOM APIs and (for automatic persistence) local storage. Export remains available when storage is restricted.
 
@@ -22,7 +22,7 @@ The legacy Pages workflow validates pull requests, pushes to `main` and ordinary
 
 This is a fail-closed intent/identity gate, not a signature service or proof of human usability or learning effectiveness. Existing environment protections are not changed. No public deployment is performed by the October 3 integration work.
 
-Vite uses `base: './'`. The generated entry and chunks resolve under `/SE-Learning-Quest/`, a renamed project path, or a custom-domain root without a source change. Only hash fragments select the optional earlier episodes, so refreshing does not require server-side route rewrites. Serve the directory with a trailing slash, as GitHub Pages does.
+Vite uses `base: './'`. The generated entry and chunks resolve under `/SE-Learning-Quest/`, a renamed project path, or a custom-domain root without a source change. Hash fragments select the single-player games, so refreshing does not require server-side route rewrites. Serve the directory with a trailing slash, as GitHub Pages does.
 
 Local implementation and local acceptance do not establish that a new version has been published. Publication is complete only when the remote workflow succeeds and the deployed URL has been checked. This change does not change account settings or claim an unobserved live deployment.
 

@@ -136,6 +136,7 @@ body[data-app='breakwater'] #ui-root {
 }
 .bw-footer a,
 .bw-secondary button,
+.bw-secondary .quest-games-link,
 .bw-replays button {
   display: inline-flex;
   align-items: center;
@@ -347,6 +348,7 @@ body[data-app='breakwater'] #ui-root {
   gap: 0 0.8rem;
 }
 .bw-secondary button,
+.bw-secondary .quest-games-link,
 .bw-replays button {
   padding: 0;
   border: 0;
@@ -524,7 +526,9 @@ body[data-app='breakwater'] #ui-root {
   overflow-y: auto;
   padding: max(3.5dvh, env(safe-area-inset-top)) 5vw max(3dvh, env(safe-area-inset-bottom));
 }
-.bw-mast .bw-skyline {
+.bw-mast .quest-games-link {
+  min-height: 44px;
+  white-space: nowrap;
   margin-left: auto;
   padding: .55rem .86rem;
   border-radius: .4rem;
@@ -546,7 +550,7 @@ body[data-app='breakwater'] #ui-root {
   background: #2a233dc2;
   font-weight: 700;
 }
-.bw-start .bw-practice:hover, .bw-mast .bw-skyline:hover { background: #463952; }
+.bw-start .bw-practice:hover, .bw-mast .quest-games-link:hover { background: #463952; }
 .bw-sonde {
   position: absolute;
   top: 1.4rem;
@@ -594,7 +598,7 @@ body[data-app='breakwater'] #ui-root {
   .bw-title .bw-practice { padding-inline: .9rem; }
   .bw-footer a { font-size: .79rem; }
   .bw-mast { gap: .36rem; font-size: .65rem; letter-spacing: .05em; }
-  .bw-mast .bw-skyline { padding: .5rem .6rem; font-size: .9rem; }
+  .bw-mast .quest-games-link { padding: .5rem .6rem; font-size: .9rem; }
   .bw-replays { gap: 0 .8rem; }
   .bw-replays button { font-size: .82rem; min-height: 2.2rem; }
   .bw-command { padding: .35rem; gap: .4rem; }
@@ -619,7 +623,7 @@ body[data-app='breakwater'] #ui-root {
 }
 @media (max-width: 350px) {
   .bw-mast { gap: .25rem; letter-spacing: 0; }
-  .bw-mast .bw-skyline { padding-inline: .48rem; }
+  .bw-mast .quest-games-link { padding-inline: .48rem; }
 }
 @media (max-height: 490px) and (orientation: landscape) {
   .bw-hud { padding: .4rem 3vw; }
@@ -640,3 +644,9 @@ body[data-app='breakwater'] #ui-root {
 }
 
 .bw-fallback { font-size: .86rem; font-weight: 650; margin-bottom: .8rem; color: #ffdeab; }
+
+.bw-mast { flex-wrap: wrap; }
+.bw-secondary { align-items: center; }
+@media (max-width: 370px) {
+  .bw-mast .quest-games-link span { display: none; }
+}

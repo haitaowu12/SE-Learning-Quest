@@ -1,3 +1,4 @@
+import { GamesLink } from '../app/GamesLink.tsx';
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { canFinish, canLeaveWorkshop, canRepair, dispatch, freshSave, objective, parseChapterSave, replay, saveKey } from './model.ts';
@@ -196,7 +197,7 @@ export default function AdventureApp() {
 
   return <div className={`adventure av-opening ${save.settings.lessMotion ? 'av-less-motion' : ''} ${save.settings.largeText ? 'av-large-text' : ''}`}>
     <a className="av-skip" href="#adventure" onClick={e => { e.preventDefault(); stageRef.current?.focus(); }}>Skip to the scene</a>
-    <header className="av-header"><a className="av-brand" href="#adventure"><Icon name="star"/><span>ASTERFALL<small>THE LAST RELAY</small></span></a><span className="av-preview">Chapter one · The missing keeper</span><nav aria-label="Journey tools"><button aria-label="Journal" onClick={() => setModal('journal')}><Icon name="book"/><span>Journal</span></button><button aria-label="Save & settings" onClick={() => setModal('settings')}><Icon name="settings"/><span>Save & settings</span></button><a href="#classic">Classic</a></nav></header>
+    <header className="av-header"><a className="av-brand" href="#adventure"><Icon name="star"/><span>ASTERFALL<small>THE LAST RELAY</small></span></a><span className="av-preview">Chapter one · The missing keeper</span><nav aria-label="Journey tools"><button aria-label="Journal" onClick={() => setModal('journal')}><Icon name="book"/><span>Journal</span></button><button aria-label="Save & settings" onClick={() => setModal('settings')}><Icon name="settings"/><span>Save & settings</span></button><a href="#classic">Classic</a><GamesLink /></nav></header>
     {notice && <div className="av-notice" role="alert"><span>{notice}</span><button onClick={() => setModal('settings')}>Save & recovery</button></div>}
     <main className="av-main">
       <div className="av-title-row">
@@ -300,7 +301,6 @@ export default function AdventureApp() {
       {!night && <>
         <section className="av-satchel" aria-label="Your evidence satchel"><h2><Icon name="book"/>In your satchel <span>{state.clues.length}</span></h2>{state.clues.length ? <div>{state.clues.map(id => <button key={id} onClick={() => { const e = evidence[id]; say({ person: e.person, title: e.title, text: id === 'trial' && state.trial ? `${state.trial.acted ? 'The crew held the ferry.' : 'The crew did not hold the ferry.'} ${e.text}` : e.text }); }}><Icon name={evidence[id].icon}/><span>{evidence[id].title}</span></button>)}</div> : <p>Your first discovery will appear here.</p>}</section>
       </>}
-      <nav className="av-exits" aria-label="Other games"><a href="#breakwater">Breakwater</a><a href="#skyline">Skyline</a></nav>
     </main>
     {modal && <Modal title={modal === 'journal' ? 'Your chapter journal' : 'Save & settings'} onClose={() => { setModal(null); setPending(null); setResetting(false); }}>
       {modal === 'journal' ? <><p>Your own discoveries and observations. This is one illustrated chapter, adapted from the opening of Classic.</p>{state.clues.map(id => <article className="av-journal-entry" key={id}><Icon name={evidence[id].icon}/><div><h3>{evidence[id].title}</h3><small>{evidence[id].source}</small><p>{id === 'trial' && state.trial ? `${state.trial.acted ? 'Crew held the ferry.' : 'Crew did not hold the ferry.'} ` : ''}{evidence[id].text}</p></div></article>)}{!state.clues.length && <p>Inspect a marked object to start your record.</p>}<details><summary>The systems ideas beneath the story</summary><p>A transmitter result and an outcome for people are different observations. Investigating both helps define the service’s boundary. Watching and consulting users reveals reception and interpretation needs. A rehearsal supplies evidence for the configuration and conditions it actually exercised.</p><p>This chapter does not verify the full Classic 90-second, all-quay storm requirement or certify engineering competence.</p></details></>

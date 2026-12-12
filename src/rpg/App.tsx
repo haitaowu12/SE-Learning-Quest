@@ -1,3 +1,5 @@
+import { GamesLink } from '../app/GamesLink.tsx';
+import { recallInTab, rememberInTab } from '../adventure/tab-memory.ts';
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { quests, questById } from './campaign.ts';
@@ -37,7 +39,12 @@ function focusQuestContent(): void {
 export default function RpgApp() {
   const storage = useRef(browserStorage());
   const key = useRef(saveKey(window.location.pathname));
-  const [loaded] = useState<LoadedSave>(() => loadSave(storage.current, key.current));
+  const [loaded] = useState<LoadedSave>(() => {
+    // A catalogue visit unmounts the game. Preserve unsaved play without
+    // reopening a stale expedition when another tab has written a newer save.
+    const inTab = recallInTab<Save>(key.current);
+    return inTab?.blocked ? inTab : loadSave(storage.current, key.current);
+  });
   const [save, setSave] = useState(loaded.save);
   const raw = useRef(loaded.raw);
   const blocked = useRef(loaded.blocked);
@@ -52,6 +59,10 @@ export default function RpgApp() {
   const state = derive(save);
   const current = questById.get(save.activeQuestId ?? '');
   const finale = ending(save);
+
+  useEffect(() => {
+    rememberInTab(key.current, { save, raw: raw.current, blocked: blocked.current, notice });
+  }, [save, notice]);
 
   useEffect(() => {
     const listener = (event: StorageEvent) => {
@@ -110,11 +121,12 @@ export default function RpgApp() {
 
   return <div tabIndex={-1} className={`rpg ${save.settings.reducedMotion ? 'reduce-motion' : ''} ${save.settings.highContrast ? 'high-contrast' : ''} ${save.settings.textScale >= 1.5 ? 'large-text' : ''}`}
     style={{ '--text-scale': save.settings.textScale } as CSSProperties}>
-    <a className="rpg-skip" tabIndex={0} href="#rpg-main">Skip to the adventure</a>
+    <a className="rpg-skip" tabIndex={0} href="#rpg-main" onClick={event => { event.preventDefault(); document.getElementById('rpg-main')?.focus(); }}>Skip to the adventure</a>
     <header className="rpg-header">
       <a className="rpg-brand" href="#asterfall" onClick={() => navigate('map')} aria-label="Asterfall world map"><span aria-hidden="true">✧</span><span>ASTERFALL<small>THE LAST RELAY</small></span></a>
       <p className="rpg-header-note">An adventure in connected thinking</p>
-      <a className="rpg-legacy" href="#episodes">Other episodes <span aria-hidden="true">↗</span></a>
+      <a className="rpg-legacy" href="#episodes">Other episodes</a>
+      <GamesLink />
     </header>
     {notice && <div className="rpg-notice" role="alert"><span>{notice}</span><button onClick={() => navigate('settings')}>Save & recovery</button></div>}
     {!save.onboarded && view !== 'settings' ? <Onboarding save={save} onBegin={(name, origin) => {

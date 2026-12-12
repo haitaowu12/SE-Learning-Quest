@@ -1,3 +1,4 @@
+import { GamesLink } from '../../app/GamesLink.tsx';
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Portrait } from '../Art.tsx';
@@ -132,8 +133,8 @@ export default function VoyageApp() {
 
   return <div className={`adventure voyage ${save?.settings.largeText ? 'av-large-text' : ''} ${save?.settings.lessMotion ? 'av-less-motion' : ''}`}>
     <a className="av-skip" href="#adventure/voyage" onClick={event => { event.preventDefault(); stageRef.current?.focus(); }}>Skip to the scene</a>
-    <header className="av-header"><a className="av-brand" href="#adventure"><Glyph name="star"/><span>ASTERFALL<small>THE LAST RELAY</small></span></a><span className="vy-header-label">Illustrated RPG</span>
-      <nav aria-label="Journey tools"><button disabled={!save} aria-label="Journey journal" onClick={() => setModal('journal')}><Glyph name="book"/><span>Journal</span></button><button aria-label="Save & settings" onClick={() => setModal('settings')}><Glyph name="seal"/><span>Save & settings</span></button><a href="#adventure/archive">Archive</a><a href="#adventure">Chapter one</a><a href="#classic">Classic ↗</a></nav>
+    <header className="av-header"><a className="av-brand" href="#adventure" title="Asterfall · Chapter one"><Glyph name="star"/><span>ASTERFALL<small>THE LAST RELAY</small></span></a><span className="vy-header-label">Illustrated RPG</span>
+      <nav aria-label="Journey tools"><button disabled={!save} aria-label="Journey journal" onClick={() => setModal('journal')}><Glyph name="book"/><span>Journal</span></button><button aria-label="Save & settings" onClick={() => setModal('settings')}><Glyph name="seal"/><span>Save & settings</span></button><a href="#adventure/archive">Archive</a><a href="#classic">Classic ↗</a><GamesLink /></nav>
     </header>
     {save?.version === 1 && <div className="av-notice" role="status">Earlier journey rules · Your original history is preserved. New journeys check outage fallbacks against the route actually built.</div>}
     {notice && <div className="av-notice" role="alert"><span>{notice}</span><button onClick={() => setModal('settings')}>Save & recovery</button></div>}

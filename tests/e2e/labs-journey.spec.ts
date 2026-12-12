@@ -42,8 +42,9 @@ test('service trial separates the average from meeting fit and only credits matc
   await page.getByRole('button', {name: 'Next Lesson'}).click();
   await expect(page.locator('.micro-check h3')).toContainText('Which statement is a requirement');
   await expect(page.locator('.micro-check p')).toHaveCount(0);
+  await expect(page).toHaveURL(/#coffee$/);
   await page.reload();
-  await page.getByRole('button', {name: 'Start Coffee Lab'}).click();
+  await expect(page.locator('.micro-check h3')).toContainText('Which statement is a requirement');
   await page.getByRole('button', {name: /1\s*Frame/}).click();
   await expect(note).toHaveValue(/two colleagues late/);
   await note.fill('');
@@ -105,8 +106,8 @@ test('what-if leaves the mission unchanged, and a replay keeps the original camp
   legacy.data.activeMission = JSON.parse(committed!).data.activeMission;
   const partial = JSON.stringify(legacy);
   await page.evaluate(([k,v]) => localStorage.setItem(k,v), [key,partial]);
+  await expect(page).toHaveURL(/#harbour$/);
   await page.reload();
-  await page.getByRole('button', {name:'Enter Rail Quest'}).click();
   await page.getByRole('button', {name:'Resume Mission'}).click();
   await expect(page.getByText(/Original starting conditions/)).toBeVisible();
   await expect(page.locator('.decision-stage')).toContainText('2 of 3');
@@ -123,7 +124,7 @@ test('denied browser storage keeps play available and warns before reload', asyn
   await openLab(page, 'Start Coffee Lab');
   await expect(page.getByText(/Browser storage unavailable/)).toBeVisible();
   await page.getByRole('button', {name: /2\s*Define/}).click();
-  await page.getByRole('button', {name: 'Main Page'}).click();
+  await page.getByRole('link', {name: 'Lab menu'}).click();
   await page.getByRole('button', {name: 'Start Coffee Lab'}).click();
   await expect(page.locator('.micro-check h3')).toContainText('Which statement is a requirement');
 });

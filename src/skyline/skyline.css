@@ -129,7 +129,8 @@ body[data-app='skyline'] #ui-root {
 .sk-nav button {
   padding: 0 0.52rem;
 }
-.sk-logo {
+.sk-nav a.sk-logo {
+  padding: 0; background: none;
   font:
     bold italic 2rem/1 Georgia,
     serif;
@@ -631,7 +632,7 @@ body[data-app='skyline'] #ui-root {
   .sk-nav button span {
     display: none;
   }
-  .sk-logo {
+  .sk-nav a.sk-logo {
     font-size: 1.55rem;
     margin-right: 0.5rem;
     gap: 0.33rem;
@@ -802,7 +803,7 @@ body[data-app='skyline'] #ui-root {
     min-width: 36px;
     padding-inline: 0.3rem;
   }
-  .sk-logo {
+  .sk-nav a.sk-logo {
     font-size: 1.36rem;
     margin-right: 0;
   }

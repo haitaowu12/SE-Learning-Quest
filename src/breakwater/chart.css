@@ -24,7 +24,9 @@
   align-items: center;
   gap: .45rem;
 }
+.bw-logbook header .quest-games-link { margin-left: auto; }
 .bw-logbook header {
+  flex-wrap: wrap;
   border-bottom: 1px solid #83839380;
   padding-bottom: .8rem;
 }

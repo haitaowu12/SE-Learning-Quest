@@ -130,8 +130,6 @@
 .av-opening .av-evidence-cards small { font-size: .83em }
 .av-opening .av-evidence-cards strong, .av-opening .av-claims span, .av-opening .av-claims strong { font-size: .94em }
 .av-opening .av-claims strong { color: #5d522a }
-.av-exits { display: flex; gap: 18px; margin-top: 19px; color: #454a68; font-size: .9em }
-.av-exits a { display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: 4px }
 .av-spin { animation: av-spin .95s linear }
 .av-pip-eyes { transform-origin: center; transform-box: fill-box; animation: av-blink 6s infinite }
 .av-floating { animation: av-drift 3s ease-in-out infinite }
@@ -193,7 +191,12 @@
 }
 .av-opening.av-large-text .av-choices button { flex-direction: column; font-size: .91em; overflow-wrap: anywhere }
 @media (max-width: 370px) {
-  .av-opening .av-brand > .av-icon { display: none }
   .av-choices button { flex-direction: column }
   .av-target span { padding-inline: 4px; font-size: 11px }
+}
+
+@media (max-width: 410px) {
+  .av-opening .av-brand > .av-icon { display: none }
+  .av-opening .av-header nav { gap: 0 }
+  .av-opening .av-header nav a { font-size: .83rem }
 }

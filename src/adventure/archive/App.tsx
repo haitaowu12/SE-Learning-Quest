@@ -1,3 +1,4 @@
+import { GamesLink } from '../../app/GamesLink.tsx';
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Icon, Portrait } from '../Art.tsx';
@@ -133,12 +134,12 @@ export default function ArchiveApp() {
   return <div className={`adventure archive ${save?.settings.lessMotion ? 'av-less-motion' : ''} ${save?.settings.largeText ? 'av-large-text' : ''}`}>
     <a className="av-skip" href="#adventure/archive" onClick={event => { event.preventDefault(); stageRef.current?.focus(); }}>Skip to the scene</a>
     <header className="av-header">
-      <a className="av-brand" href="#adventure"><Icon name="star"/><span>ASTERFALL<small>THE LAST RELAY</small></span></a>
+      <a className="av-brand" href="#adventure" title="Asterfall · Chapter one"><Icon name="star"/><span>ASTERFALL<small>THE LAST RELAY</small></span></a>
       <span className="av-preview">Illustrated RPG · Chapter three</span>
       <nav aria-label="Journey tools">
         <button aria-label="Archive journal" disabled={!save} onClick={() => setModal('journal')}><Icon name="book"/><span>Journal</span></button>
         <button aria-label="Save & settings" onClick={() => setModal('settings')}><Icon name="settings"/><span>Save & settings</span></button>
-        <a href="#adventure/council">Brass Quarter</a><a href="#adventure">Chapter one</a><a href="#classic">Classic ↗</a>
+        <a href="#adventure/council">Brass Quarter</a><a href="#classic">Classic ↗</a><GamesLink />
       </nav>
     </header>
     {notice && <div className="av-notice" role="alert"><span>{notice}</span><button onClick={() => setModal('settings')}>Save & recovery</button></div>}

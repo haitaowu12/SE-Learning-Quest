@@ -2,14 +2,21 @@
 
 ## Static application
 
-Vite emits an HTML entry point and relative JavaScript/CSS assets into `dist/`. The router loads each game on demand. The empty hash opens Breakwater. Its 3D harbour and its fallback chart share the same watch simulation. The untimed Chart room reuses the radio model. Skyline uses an SVG scene and the same trip trace for playback, comparison and its written log. Coffee Lab and Harbour Line share a React shell and use native controls. The single-player games run from static files. The separate Signal Floor client connects to its room service for multiplayer.
+Vite emits an HTML entry point and relative JavaScript/CSS assets into `dist/`. The router loads each game on demand. The empty hash opens the game catalogue. Breakwater’s 3D harbour and its fallback chart share the same watch simulation. The untimed Chart room reuses the radio model. Skyline uses separate engines for transfer timing, network bookings and dispatch. Through Ticket composes all three by passing the simulated arrival times into the next stage. Deep Signal uses one design for structure, behaviour, event playback and evidence. Coffee Lab and Harbour Line share a React shell and use native controls. The single-player games run from static files. The separate Signal Floor client connects to its room service for multiplayer.
 
 | Route | Source and behavior |
 | --- | --- |
-| `#skyline` | [Quay model and facilitation](SKYLINE.md) |
+| Root, `#games`, `#catalogue` | Eight games with solo and group filters |
+| `#skyline` | [Campaign hub](SKYLINE.md) with progress aggregated from four local records |
+| `#skyline/quay` | [Transfer timing](SKYLINE.md) with the original Quay save key |
+| `#skyline/network` | [Route construction and timetables](SKYLINE-NETWORK.md) |
+| `#skyline/control` | [Dispatch and replay](SKYLINE-CONTROL.md) |
+| `#skyline/finale` | [Integrated journey and acceptance](SKYLINE-FINALE.md) |
+| `#mbse` | [Deep Signal](DEEP-SIGNAL.md) |
+| `./signal-floor/` | [Multiplayer client](../leadership/README.md) |
 | `#breakwater` | [Watches, charts and practice](BREAKWATER.md) |
 | `#adventure` and its subroutes | [Illustrated chapters and recorded observations](ILLUSTRATED_CAMPAIGN.md) |
-| `#episodes` | [Queue trial and rail decisions](LEGACY_EPISODES.md) |
+| `#coffee`, `#harbour`, `#episodes` | [Queue trial and rail decisions](LEGACY_EPISODES.md) |
 | `#classic` or `#asterfall` | The 24-quest RPG detailed below |
 
 The public reference links open only when a player follows them. Downloading an export creates a local browser Blob; importing reads a local user-selected file. The preview server in `scripts/` is for development and automated acceptance, not part of production deployment.

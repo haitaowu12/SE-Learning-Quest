@@ -194,7 +194,7 @@
 }
 @media (max-width: 520px) {
   .voyage .av-header { padding: 14px 17px; gap: 12px; }
-  .voyage .av-header nav { flex-basis: 100%; margin: 0; gap: 4px 12px; justify-content: flex-start; }
+  .voyage .av-header nav { flex-basis: 100%; margin: 0; gap: 6px; justify-content: space-between; }
   .voyage .av-header nav a { padding: 4px; font-size: .83em; }
   .vy-header-label { font-size: .73em; padding-left: 12px; }
   .vy-main { padding: 17px 14px 36px; }

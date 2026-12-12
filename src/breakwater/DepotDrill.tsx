@@ -1,3 +1,4 @@
+import { GamesLink } from '../app/GamesLink.tsx';
 import { useImperativeHandle, useRef, useState } from 'react';
 import type { Ref } from 'react';
 import { DepotView } from './DepotView.tsx';
@@ -167,6 +168,7 @@ export function DepotDrill({ ref, onExit }: { ref: Ref<DrillControls>; onExit: (
         {previous && <p className="bw-previous">Previous run · {previous}</p>}
         <div className="bw-secondary">
           <button onClick={onExit}>Return to port</button>
+          <GamesLink />
         </div>
       </article>
     </div>

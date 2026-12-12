@@ -1,5 +1,13 @@
 # Changelog
 
+## Asterfall Sound and Deep Signal
+
+Continues the accepted field-games build at `eb34556`. The root now opens an eight-game catalogue. Group sessions have their own filter. Coffee Lab and Harbour Line have direct addresses, and the old lab menu and RPG bookmarks still resolve. Single-player games keep their existing storage keys.
+
+[Skyline](docs/SKYLINE.md) keeps the four Quay shifts at `#skyline/quay` and adds six network designs, five dispatch shifts and a through journey. Any chapter can be entered from `#skyline`. The finale runs the three models together and accepts a copy of a signed Quay plan.
+
+[Deep Signal](docs/DEEP-SIGNAL.md) at `#mbse` follows one underwater vehicle through six contracts. Players change interfaces, equipment and behaviour, witness how each change affects the dive, trace the results to requirements and negotiate a new promise. The model and offer can be exported.
+
 ## Illustrated RPG — The Green Tally
 
 Continues the Brass Quarter into a third illustrated chapter at `#adventure/archive`. Neri opens the dispatch records, the player compares four inhabited quays with three listed recipients, and a visual evidence table separates population, recipient and receipt records. Two routes produce a proposed correction: amend the issued list or rebuild from the current survey. Reinstating an obsolete address and treating receiver acknowledgements as proof of local warning both require correction. Orren's reading seal cannot approve a change in service.

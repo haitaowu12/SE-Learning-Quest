@@ -1,0 +1,580 @@
+body[data-app='skyline'] #game-container {
+  display: none;
+}
+body[data-app='skyline'] #ui-root:has(.tt-root) {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  pointer-events: auto;
+}
+.tt-root,
+.tt-root * {
+  box-sizing: border-box;
+}
+.tt-root {
+  --ink: #10253d;
+  --text: #fff8ed;
+  --mint: #9ce6e4;
+  --gold: #ffbd6a;
+  --dim: #c0d3e6;
+  --rule: #395572;
+  width: 100%;
+  height: 100dvh;
+  overflow: auto;
+  background: linear-gradient(#102238, #0c1c30);
+  color: var(--text);
+  font:
+    1rem/1.4 'Avenir Next',
+    system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  scrollbar-gutter: stable;
+}
+.tt-root :is(h1, h2, h3, p) {
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  line-height: 1.35;
+}
+.tt-root :is(button, a) {
+  background: #203c56;
+  color: var(--text);
+  border: 1px solid transparent;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+  padding: 0.45rem 0.8rem;
+  min-height: 43px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border-radius: 10px;
+  text-decoration: none;
+  touch-action: manipulation;
+}
+.tt-root :is(button, a, input):focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+  z-index: 3;
+}
+.tt-root button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+.tt-root :is(a, button):not(:disabled):hover {
+  background: #385771;
+}
+.tt-root small {
+  color: var(--gold);
+  font:
+    700 0.81rem/1.4 ui-monospace,
+    monospace;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+.tt-head,
+.tt-page {
+  width: min(96%, 1120px);
+  margin: auto;
+}
+.tt-head {
+  display: flex;
+  align-items: center;
+  min-height: 64px;
+  gap: 0.5rem;
+}
+.tt-head div {
+  flex: 1;
+}
+.tt-head :is(a, button) {
+  background: none;
+  font-size: 0.92rem;
+  padding: 0.4rem 0.6rem;
+}
+.tt-head a.tt-brand {
+  font:
+    italic bold 2rem/1 Georgia,
+    serif;
+  letter-spacing: -0.04em;
+  padding-left: 0;
+  color: var(--gold);
+}
+.tt-page {
+  padding-bottom: clamp(1rem, 5vh, 3.5rem);
+}
+.tt-intro {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin: 0.25rem 0 1.1rem;
+}
+.tt-intro h1 {
+  font:
+    700 clamp(2.35rem, 4vw, 3.5rem)/1.06 Georgia,
+    serif;
+  letter-spacing: -0.045em;
+}
+.tt-intro p {
+  max-width: 48ch;
+  color: var(--dim);
+  font-size: 1.02rem;
+}
+.tt-chart {
+  position: relative;
+  border-top-left-radius: 20px;
+  border-top-right-radius: 20px;
+  overflow: hidden;
+  background: #454d91;
+}
+.tt-land {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.tt-stops {
+  position: absolute;
+  width: 100%;
+  height: 0;
+  top: 3%;
+  left: 0;
+}
+.tt-stops button {
+  position: absolute;
+  translate: -50% 0;
+  background: #102440ee;
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  gap: 0;
+  padding: 0.3rem 0.85rem;
+  border-color: #b5cdd86b;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  opacity: 1 !important;
+}
+.tt-stops button:nth-child(1) {
+  left: 9%;
+}
+.tt-stops button:nth-child(2) {
+  left: 38%;
+}
+.tt-stops button:nth-child(3) {
+  left: 69.6%;
+}
+.tt-stops button:nth-child(4) {
+  left: 92%;
+}
+.tt-stops span {
+  font:
+    600 0.85rem/1.4 ui-monospace,
+    monospace;
+  color: var(--dim);
+}
+.tt-stops button.tt-here {
+  border-color: var(--mint);
+}
+.tt-stops button.tt-here span {
+  color: var(--mint);
+}
+.tt-tape {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: #1a314c;
+  padding: 0.35rem 1.2rem;
+  min-height: 54px;
+}
+.tt-tape strong {
+  font:
+    700 1.12rem ui-monospace,
+    monospace;
+  color: var(--gold);
+}
+.tt-tape input {
+  flex: 1;
+  accent-color: var(--mint);
+  width: 0;
+  height: 35px;
+  min-width: 0;
+  cursor: ew-resize;
+}
+.tt-tape button,
+.tt-tape b {
+  font-size: 0.93rem;
+}
+.tt-tape button,
+.tt-box button.tt-text {
+  color: var(--gold);
+  background: none;
+  padding: 0 0.4rem;
+}
+.tt-box {
+  padding: 0.9rem 1.25rem 1rem;
+  background: #142b45;
+  border-radius: 0 0 18px 18px;
+}
+.tt-cases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+  margin-bottom: 0.65rem;
+}
+.tt-cases button {
+  font-size: 0.9rem;
+  min-height: 38px;
+}
+.tt-root button[aria-pressed='true'] {
+  background: #c2f0ed;
+  color: #113348;
+  border-color: #dcfffd;
+}
+.tt-root button[aria-pressed='true']:hover {
+  background: #f2ffff;
+}
+.tt-read {
+  display: flex;
+  gap: 1.5rem;
+  justify-content: space-between;
+  align-items: center;
+}
+.tt-result {
+  flex: 1;
+  min-width: 0;
+}
+.tt-result strong {
+  font-size: 1.05rem;
+}
+.tt-result p,
+.tt-edit p {
+  font-size: 0.925rem;
+  color: var(--dim);
+  margin-top: 0.25rem;
+}
+.tt-result button.tt-text {
+  padding-inline: 0;
+  min-height: 34px;
+  font-size: 0.9rem;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  color: var(--mint);
+}
+.tt-go {
+  flex: 0 0 231px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.45rem 1rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--dim);
+}
+.tt-root .tt-primary {
+  background: var(--gold);
+  box-shadow: 0 3px 0 #b8733a;
+  color: #0e253d;
+  font-size: 1.05rem;
+  font-weight: 800;
+  min-height: 48px;
+  grid-column: 1/-1;
+}
+.tt-root .tt-primary:not(:disabled):hover {
+  background: #ffd698;
+}
+.tt-go .tt-warn,
+.tt-root .tt-warning {
+  color: #ffa889;
+}
+.tt-edit {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.8rem;
+  padding: 1.1rem 0.2rem 0.55rem;
+  border: 0;
+  margin: 0;
+  min-width: 0;
+}
+.tt-edit > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+.tt-edit h2 {
+  font:
+    700 1.4rem/1.15 Georgia,
+    serif;
+  color: var(--gold);
+}
+.tt-edit p {
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+.tt-options {
+  display: grid;
+  gap: 0.35rem;
+}
+.tt-options b {
+  font-size: 0.9rem;
+  color: var(--dim);
+  font-weight: 600;
+}
+.tt-options > div {
+  display: flex;
+  gap: 0.3rem;
+}
+.tt-options button {
+  font-size: 0.895rem;
+  flex: 1;
+  padding: 0.45rem 0.15rem;
+  line-height: 1.18;
+}
+.tt-foot {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--rule);
+  padding-top: 1rem;
+  margin-top: 1rem;
+}
+.tt-foot :is(a, button) {
+  font-size: 0.9rem;
+}
+.tt-root dialog {
+  background: #112941;
+  color: var(--text);
+  width: min(94%, 520px);
+  max-height: 86dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--rule);
+  border-radius: 20px;
+  padding: 0 1.35rem 1.6rem;
+  box-shadow: 0 20px 90px #071a2b94;
+}
+.tt-root dialog::backdrop {
+  background: #061526a8;
+  backdrop-filter: blur(5px);
+}
+.tt-root dialog header {
+  display: flex;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  background: #112941;
+  padding-block: 1rem;
+}
+.tt-root dialog header button {
+  font-size: 1.45rem;
+  line-height: 1;
+}
+.tt-root dialog h2 {
+  font:
+    700 1.75rem/1 Georgia,
+    serif;
+}
+.tt-root dialog h3 {
+  font-size: 1.12rem;
+  color: var(--gold);
+  margin: 0.7rem 0;
+}
+.tt-root dialog p {
+  color: #dce7f0;
+  line-height: 1.5;
+  margin: 0 0 1rem;
+}
+.tt-mark,
+.tt-log button {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.4rem;
+  border-bottom: 1px solid var(--rule);
+  padding: 0.7rem 0;
+}
+.tt-log,
+.tt-mark + p {
+  margin: 1rem 0 !important;
+}
+.tt-log button {
+  width: 100%;
+  text-align: left;
+  font-weight: 500;
+  background: none;
+  border-radius: 0;
+}
+.tt-log strong {
+  color: var(--mint);
+}
+@media (min-width: 901px) and (max-height: 900px) {
+  .tt-page,
+  .tt-head {
+    max-width: 990px;
+  }
+  .tt-head {
+    min-height: 55px;
+  }
+  .tt-intro {
+    margin: 0 0 0.8rem;
+  }
+  .tt-intro h1 {
+    font-size: 2.5rem;
+  }
+  .tt-intro p {
+    font-size: 0.94rem;
+  }
+  .tt-chart {
+    max-height: 254px;
+  }
+  .tt-land {
+    margin-top: -24px;
+  }
+  .tt-edit {
+    gap: 0.9rem;
+  }
+}
+@media (max-width: 900px) {
+  .tt-intro {
+    align-items: start;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .tt-intro p {
+    max-width: 78ch;
+  }
+  .tt-edit {
+    grid-template-columns: 1fr 1fr;
+  }
+  .tt-stops {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    top: auto;
+    height: auto;
+    padding: 8px 3% 0;
+  }
+  .tt-stops button {
+    position: static;
+    translate: none;
+  }
+  .tt-options button {
+    font-size: 0.86rem;
+  }
+}
+@media (max-width: 675px) {
+  .tt-page,
+  .tt-head {
+    width: 92%;
+  }
+  .tt-head {
+    min-height: 56px;
+    gap: 0.1rem;
+  }
+  .tt-head a.tt-brand {
+    font-size: 1.48rem;
+  }
+  .tt-head :is(button, a) {
+    font-size: 0.82rem;
+    padding: 0.3rem;
+  }
+  .tt-intro {
+    margin: 0.35rem 0 0.85rem;
+  }
+  .tt-intro h1 {
+    font-size: 2rem;
+  }
+  .tt-intro p {
+    font-size: 0.94rem;
+  }
+  .tt-intro small {
+    font-size: 0.74rem;
+  }
+  .tt-read {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.65rem;
+  }
+  .tt-stops {
+    padding-inline: 1.5%;
+    gap: 2px;
+  }
+  .tt-stops button {
+    padding: 0.2rem 0;
+    font-size: 0.81rem;
+    width: 24%;
+  }
+  .tt-stops span {
+    font-size: clamp(0.72rem, 3.2vw, 0.83rem);
+  }
+  .tt-box {
+    padding: 0.7rem 0.8rem 0.9rem;
+  }
+  .tt-cases {
+    gap: 0.3rem;
+  }
+  .tt-cases button {
+    font-size: 0.84rem;
+    padding: 0.45rem 0.42rem;
+    min-height: 39px;
+  }
+  .tt-result strong {
+    font-size: 0.99rem;
+  }
+  .tt-tape {
+    gap: 0.4rem;
+    padding: 0.3rem 0.65rem;
+  }
+  .tt-tape b,
+  .tt-tape button {
+    font-size: 0.8rem;
+  }
+  .tt-tape button {
+    padding: 0;
+  }
+  .tt-tape strong {
+    font-size: 0.88rem;
+  }
+  .tt-go {
+    flex: auto;
+  }
+  .tt-edit {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  .tt-edit > div {
+    gap: 0.55rem;
+  }
+  .tt-options button {
+    min-height: 46px;
+    font-size: 0.91rem;
+  }
+  .tt-foot {
+    gap: 0.4rem;
+  }
+  .tt-root dialog {
+    padding-inline: 1rem;
+  }
+  .tt-mark {
+    font-size: 0.9rem;
+  }
+  .tt-root .tt-primary {
+    min-height: 46px;
+  }
+  .tt-root {
+    scrollbar-gutter: auto;
+  }
+}
+
+.tt-root .tt-return {
+  display: none;
+}
+@media (max-width: 900px) {
+  .tt-root .tt-return {
+    display: flex;
+    color: var(--gold);
+    flex-basis: 100%;
+  }
+}

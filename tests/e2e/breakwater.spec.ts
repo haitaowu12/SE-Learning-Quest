@@ -37,7 +37,7 @@ test('three watches carry the warning to the ferry and require a night crew resp
   // travel between keyboard events on slower software renderers.
   const start = new Date('2026-06-01T00:00:00Z');
   await page.clock.install({time: start});
-  await page.goto('./');
+  await page.goto('./#breakwater');
   await expect(page.getByRole('button', {name: 'Cast off'})).toBeEnabled();
   await page.clock.pauseAt(new Date(start.getTime() + 60_000));
   await page.getByRole('button', { name: 'Cast off' }).click();
@@ -97,7 +97,7 @@ test('three watches carry the warning to the ferry and require a night crew resp
   expect(errors).toEqual([]);
 });
 test('pause, recover a buoy, lose the watch, retry and visit Classic', async ({ page }) => {
-  await page.goto('./');
+  await page.goto('./#breakwater');
   await page.getByRole('button', { name: 'Cast off' }).click();
   await page.getByRole('button', { name: /Lay buoy/ }).click();
   await page.getByRole('button', { name: /Lift buoy/ }).click();
@@ -121,7 +121,7 @@ test('an existing captain can test alarm routing and judge only the evidence the
     localStorage.setItem('breakwater.watches.v1:' + location.pathname.replace(/\/$/, ''), '[46,52,64]');
   });
   await page.setViewportSize({ width: 390, height: 780 });
-  await page.goto('./');
+  await page.goto('./#breakwater');
   await page.getByRole('button', { name: 'Floodgate drill' }).click();
   await page.getByRole('button', { name: 'Run the drill' }).click();
   await step(page, 3200);

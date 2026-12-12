@@ -1,0 +1,264 @@
+body[data-app='catalogue'] #ui-root,
+body[data-app='mbse'] #ui-root,
+body[data-app='skyline'] #ui-root {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  pointer-events: auto;
+  overflow: hidden;
+}
+.qe-root,
+.qe-root * {
+  box-sizing: border-box;
+}
+.qe-root {
+  width: 100%;
+  height: 100dvh;
+  overflow: auto;
+  background: #f4f3ef;
+  color: #162d40;
+  font:
+    1rem/1.45 'Avenir Next',
+    system-ui,
+    sans-serif;
+  padding: 0 max(calc((100% - 1352px) / 2), 4vw) 36px;
+}
+.qe-header {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-height: 96px;
+}
+.qe-root h1,
+.qe-root h2,
+.qe-root p {
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  line-height: 1.15;
+}
+.qe-header h1 {
+  font-size: clamp(1.4rem, 2vw, 1.9rem);
+  letter-spacing: -0.045em;
+}
+.qe-header > div {
+  display: flex;
+  padding: 4px;
+  border-radius: 30px;
+  background: #e8e6df;
+  margin-left: auto;
+  gap: 2px;
+}
+.qe-header button {
+  background: none;
+  color: #364858;
+  font: 600 0.92rem/1 system-ui;
+  padding: 0.7rem 1.1rem;
+  border: 0;
+  cursor: pointer;
+  border-radius: 24px;
+  min-height: 40px;
+}
+.qe-header button[aria-pressed='true'] {
+  background: #152d41;
+  color: white;
+}
+.qe-root :focus-visible {
+  outline: 4px solid #1568bd;
+  outline-offset: 3px;
+}
+.qe-shelf {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(20px, 2.25vw, 36px) clamp(16px, 1.8vw, 29px);
+}
+.qe-game {
+  grid-column: span 2;
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+.qe-game.qe-feature {
+  grid-column: span 3;
+}
+.qe-poster {
+  display: block;
+  isolation: isolate;
+  position: relative;
+  background: #19354a;
+  border-radius: 20px;
+  overflow: hidden;
+  aspect-ratio: 2.12;
+  box-shadow: 0 4px 7px #1514140c;
+}
+.qe-poster .qe-art {
+  width: 100%;
+  height: 100%;
+  display: block;
+  transition: transform 0.4s ease;
+}
+.qe-poster:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 46%, #0b1a2caa 96%);
+}
+.qe-poster span {
+  position: absolute;
+  top: 16px;
+  left: 18px;
+  background: #0d253be6;
+  color: white;
+  border: 1px solid #ffffff40;
+  font-weight: 650;
+  font-size: 0.85rem;
+  border-radius: 20px;
+  padding: 0.42rem 0.8rem;
+}
+.qe-poster h2 {
+  position: absolute;
+  left: 6%;
+  bottom: 8%;
+  font:
+    700 clamp(1.75rem, 2.65vw, 2.75rem)/1 Georgia,
+    serif;
+  letter-spacing: -0.04em;
+  color: #fffaee;
+  z-index: 1;
+  text-shadow: 0 2px 18px #10243b;
+}
+.qe-feature h2 {
+  font-size: clamp(2.7rem, 4.65vw, 4.6rem);
+  font-style: italic;
+  left: 4%;
+}
+.qe-info {
+  padding: 0.93rem 0.3rem 0.3rem;
+}
+.qe-info b {
+  font-size: 1rem;
+  letter-spacing: -0.02em;
+}
+.qe-info p {
+  color: #45576a;
+  line-height: 1.46;
+  margin-top: 0.28rem;
+  max-width: 62ch;
+}
+.qe-root footer {
+  border-top: 1px solid #d4dce0;
+  font-size: 0.9rem;
+  color: #516477;
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .qe-game:is(:hover, :focus-visible) .qe-art {
+    transform: scale(1.05);
+  }
+  .qe-train {
+    animation: qe-cross 18s linear infinite alternate;
+  }
+  .qe-sub {
+    animation: qe-dive 4s ease-in-out infinite alternate;
+  }
+}
+@keyframes qe-cross {
+  from {
+    transform: translateX(-36px);
+  }
+  to {
+    transform: translateX(193px);
+  }
+}
+@keyframes qe-dive {
+  from {
+    transform: translateY(4px) rotate(1deg);
+  }
+  to {
+    transform: translateY(-6px) rotate(-3deg);
+  }
+}
+@media (max-width: 940px) {
+  .qe-shelf {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .qe-game.qe-feature {
+    grid-column: span 2;
+  }
+  .qe-poster {
+    aspect-ratio: 1.83;
+  }
+  .qe-feature h2 {
+    font-size: 2.35rem;
+  }
+  .qe-info p {
+    font-size: 0.95rem;
+  }
+}
+@media (max-width: 655px) {
+  .qe-root {
+    padding-inline: 5vw;
+  }
+  .qe-header {
+    padding: 1.2rem 0;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+  .qe-header > div {
+    width: 100%;
+  }
+  .qe-header button {
+    flex: 1;
+    padding-inline: 0.5rem;
+  }
+  .qe-shelf {
+    grid-template-columns: 1fr;
+  }
+  .qe-game,
+  .qe-game.qe-feature {
+    grid-column: auto;
+  }
+  .qe-game:not(.qe-feature) {
+    display: grid;
+    grid-template-columns: 32% auto;
+    gap: 1rem;
+    align-items: center;
+  }
+  .qe-game:not(.qe-feature) .qe-poster {
+    aspect-ratio: auto;
+    height: 100%;
+    min-height: 115px;
+    border-radius: 14px;
+  }
+  .qe-game:not(.qe-feature) .qe-art {
+    position: absolute;
+    inset: 0;
+  }
+  .qe-game:not(.qe-feature) h2 {
+    font-size: clamp(1.1rem, 5vw, 1.55rem);
+    max-width: 94%;
+    overflow-wrap: anywhere;
+  }
+  .qe-info {
+    padding: 0.5rem 0 0;
+  }
+  .qe-game:not(.qe-feature) .qe-info {
+    padding: 0;
+  }
+  .qe-poster span {
+    left: 10px;
+    top: 10px;
+    font-size: 0.8rem;
+  }
+}
+@media (max-width: 365px) {
+  .qe-game:not(.qe-feature) {
+    grid-template-columns: 36% auto;
+    gap: 0.75rem;
+  }
+  .qe-game:not(.qe-feature) h2 {
+    font-size: 1.04rem;
+  }
+}

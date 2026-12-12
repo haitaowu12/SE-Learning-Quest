@@ -2,7 +2,33 @@ import { Component, Suspense, lazy, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 
 const games = {
+  catalogue: {
+    title: 'SE Learning Quest · Games',
+    app: 'catalogue',
+    screen: lazy(() => import('./catalogue/App.tsx')),
+  },
   skyline: {
+    title: 'Skyline · Asterfall Sound',
+    app: 'skyline',
+    screen: lazy(() => import('./skyline/Hub.tsx')),
+  },
+  finale: {
+    title: 'Skyline · Through Ticket',
+    app: 'skyline',
+    screen: lazy(() => import('./skyline/finale/App.tsx')),
+  },
+  network: {
+    title: 'Skyline · Sound Lines',
+    app: 'skyline',
+    screen: lazy(() => import('./skyline/network/App.tsx')),
+  },
+  control: {
+    title: 'Skyline · Bridge Control',
+    app: 'skyline',
+    screen: lazy(() => import('./skyline/control/App.tsx')),
+  },
+  mbse: { title: 'Deep Signal · MBSE', app: 'mbse', screen: lazy(() => import('./mbse/App.tsx')) },
+  quay: {
     title: 'Skyline · Asterfall Quay',
     app: 'skyline',
     screen: lazy(() => import('./skyline/App.tsx')),
@@ -47,7 +73,17 @@ const routes = {
   '#skyline': 'skyline',
   '#classic': 'classic',
   '#asterfall': 'classic',
-  '': 'breakwater',
+  '': 'catalogue',
+  '#games': 'catalogue',
+  '#catalogue': 'catalogue',
+  '#skyline/quay': 'quay',
+  '#skyline/finale': 'finale',
+  '#skyline/network': 'network',
+  '#skyline/control': 'control',
+  '#mbse': 'mbse',
+  '#coffee': 'legacy',
+  '#harbour': 'legacy',
+  '#rpg-main': 'classic',
   '#breakwater': 'breakwater',
   '#episodes': 'legacy',
   '#adventure': 'adventure',
@@ -55,7 +91,7 @@ const routes = {
   '#adventure/archive': 'archive',
   '#adventure/voyage': 'voyage',
 } as const;
-const currentRoute = () => routes[window.location.hash as keyof typeof routes] ?? 'classic';
+const currentRoute = () => routes[window.location.hash as keyof typeof routes] ?? 'catalogue';
 
 class AppBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
@@ -91,11 +127,11 @@ export function AppRouter() {
     document.title = title;
   }, [app, title]);
   return (
-    <AppBoundary>
+    <AppBoundary key={route}>
       <Suspense
         fallback={
           <main style={{ padding: '3rem', color: '#e6d9b4', fontFamily: 'system-ui' }} role="status">
-            Lighting the relay…
+            Loading…
           </main>
         }
       >

@@ -9,7 +9,6 @@ import {
   descriptions,
   finding,
   initial,
-  parseProgress,
   price,
   routes,
   runTrial,
@@ -22,23 +21,7 @@ import { Journal, Modal, Timing } from './Journal.tsx';
 import { Quay } from './Quay.tsx';
 import './skyline.css';
 
-const key = 'skyline.quay.v1:' + location.pathname.replace(/\/$/, '');
-const temporary = 'Progress is held in this tab. Download the log before leaving.';
-let session: { raw: string | null; data: Progress; notice: string } | null = null;
-function load() {
-  if (session?.notice) return session;
-  let raw = null;
-  try {
-    raw = localStorage.getItem(key);
-    return { data: raw ? parseProgress(raw) : blank(), raw, notice: '' };
-  } catch {
-    return {
-      data: blank(),
-      raw,
-      notice: raw ? 'This browser has an unreadable log. It is preserved. ' + temporary : temporary,
-    };
-  }
-}
+import { key, temporary, load, remember } from './save.ts';
 function useMedia(query: string) {
   const [match, set] = useState(() => matchMedia(query).matches);
   useEffect(() => {
@@ -93,15 +76,10 @@ type Panel =
   | 'Shift complete'
   | 'All shifts complete';
 const games = [
-  ['#breakwater', 'Breakwater', 'Sail the radio relay or chart a path around a moving ship.'],
-  ['#adventure', 'Asterfall', 'Search the lantern house and find the people a warning missed.'],
-  ['#episodes', 'Coffee Lab & Harbour Line', 'Test the morning queue and take charge of a rail upgrade.'],
-  ['#classic', 'Classic RPG', 'Rebuild a warning network across 24 quests.'],
-  [
-    'https://asterfall.web.app/signal-floor/',
-    'Signal Floor',
-    'Guide two rooms through one shared task. For groups of 3–18.',
-  ],
+  ['#skyline', 'Skyline', 'Open the full campaign and your progress.'],
+  ['#skyline/network', 'Sound Lines', 'Build a regional rail and ferry network.'],
+  ['#skyline/control', 'Bridge Control', 'Dispatch trains through disruptions.'],
+  ['#games', 'All games', 'Browse the SE Learning Quest catalogue.'],
 ];
 export default function Skyline() {
   const [seed] = useState(load);
@@ -152,7 +130,7 @@ export default function Skyline() {
       } catch {
         msg = temporary;
       }
-    session = { raw: raw.current, data, notice: msg };
+    remember({ raw: raw.current, data, notice: msg });
     setNotice(msg);
     set(data);
   }
@@ -344,13 +322,13 @@ export default function Skyline() {
     <main className={'sk-main sk-stage-' + i} aria-label="Skyline transfer game">
       <div className="sk-frame">
         <header className="sk-nav">
-          <div className="sk-logo">
+          <a href="#skyline" aria-label="Skyline campaign" className="sk-logo">
             <svg viewBox="0 0 48 36" width="45" height="34" fill="none" aria-hidden="true">
               <path fill="#ffb759" d="M0 26L16 3l7 10L32 0l16 26H36L31 14l-3 6 4 6H20l-5-9-6 9Z" />
               <path stroke="#93dfe4" strokeWidth="3" d="M4 31h40M14 35h20" />
             </svg>
             Skyline
-          </div>
+          </a>
           <button onClick={() => open('More games')} aria-label="More games">
             <Icon name="games" />
             <span>Games</span>
@@ -703,7 +681,7 @@ export default function Skyline() {
               )}
               <div className="sk-actions">
                 <button onClick={() => show('Shift log')}>View shift log</button>
-                <a href="#breakwater">Play Breakwater</a>
+                <a href="#skyline/network">Build a network</a><a href="#skyline">Skyline campaign</a>
               </div>
             </>
           )}

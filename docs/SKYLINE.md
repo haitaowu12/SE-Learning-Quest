@@ -1,6 +1,19 @@
-# Skyline · Asterfall Quay
+# Skyline · Asterfall Sound
 
-Open `#skyline`. Leave the first timetable alone. Before you press **Run trip**, decide whether an on-time train and an on-time boat guarantee the connection.
+Open `#skyline` and choose any chapter. The hub counts 16 missions across four independent records. Existing Quay saves still work on the same hosting path.
+
+| Chapter | Missions | Player decisions |
+| --- | ---: | --- |
+| Asterfall Quay | 4 | Set the timetable, step-free route and sailing hold. |
+| [Sound Lines](SKYLINE-NETWORK.md) | 6 | Build and retime a seven-station network. Test capacity and individual outages. |
+| [Bridge Control](SKYLINE-CONTROL.md) | 5 | Dispatch a shared fleet and rewind a decision. Compare total performance with per-platform service. |
+| [Through Ticket](SKYLINE-FINALE.md) | 1 | Join the models, import a signed Quay design if available and test the handoffs. |
+
+**For an experienced group**, start with Through Ticket. Ask three people to take responsibility for rail, dispatch and transfer. Give a fourth the job of following the passengers. Once they identify the missing time, revisit the relevant chapter and challenge its boundary.
+
+## Asterfall Quay
+
+Open `#skyline/quay`. Leave the first timetable alone. Before you press **Run trip**, decide whether an on-time train and an on-time boat guarantee the connection.
 
 Watch the orange group take the stairs and the turquoise group use the step-free route. Drag the clock to sailing time. Which riders reached the pier? Tap a vehicle or use the transfer desk to change one setting. Run again and select **Compare trips**. A gold mark shows when the ferry leaves on each run. **Inspect departure** freezes the current trip at that instant.
 
@@ -17,7 +30,7 @@ Give pairs the same first timetable. Ask one team to adjust the train and the ot
 
 After filing the final log, predict what happens when ice and a lift outage coincide. Select **Test both at once**, then run the trip. Ask each pair to write a one-sentence service promise that the evidence supports. Have them suggest a new route or operating arrangement, who would own it, and one test that could show it fails.
 
-For a transfer exercise, open **Games**, select **Coffee Lab & Harbour Line**, and try the morning queue. Ask the observer to identify the counterpart of the last rider and point to a measure that hides a missed connection.
+For a transfer exercise, open **Games**, choose **All games** and then **Coffee Lab**, and try the morning queue. Ask the observer to identify the counterpart of the last rider and point to a measure that hides a missed connection.
 
 ## Facilitator notes and spoilers
 

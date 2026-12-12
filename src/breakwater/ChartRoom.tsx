@@ -1,3 +1,4 @@
+import { GamesLink } from '../app/GamesLink.tsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { PointerEvent } from 'react';
 import { crossings, tower } from './watch.ts';
@@ -209,6 +210,7 @@ export function ChartRoom({ initial, onExit }: { initial: number; onExit: () => 
       <div className="bw-logbook">
         <header>
           <h1>Chart room</h1>
+          <GamesLink />
           <button onClick={onExit}>Exit chart</button>
         </header>
         <nav aria-label="Chart trials">

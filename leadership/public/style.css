@@ -174,9 +174,24 @@ footer,
 }
 .mast-inner {
   display: flex;
+  flex-wrap: wrap;
+  gap: 0 .7rem;
   align-items: center;
   justify-content: space-between;
   min-height: 64px;
+}
+.mast-inner .games-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: inherit;
+  font-size: .9rem;
+  font-weight: 650;
+  text-underline-offset: .25em;
+}
+.mast-inner:has(.games-link) .mast-status { margin-left: auto; }
+@media (max-width: 510px) {
+  .mast-inner:has(.games-link) .mast-status { order: 1; width: 100%; padding-bottom: .6rem; }
 }
 .mast-brand {
   display: inline-flex;

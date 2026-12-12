@@ -1,6 +1,6 @@
 # Coffee Lab and Harbour Line
 
-Open [Learning Labs](https://haitaowu12.github.io/SE-Learning-Quest/#episodes) or use the `#episodes` route. Each episode has its own self-check. The menu also links to Skyline, Breakwater, the illustrated story and the classic RPG.
+Open **Coffee Lab** at `#coffee` or **Harbour Line** at `#harbour`. Both are listed in **All games**. Use **Lab menu** at `#episodes` to reach the two self-checks and switch between labs.
 
 ## Coffee Service Systems Lab
 

@@ -17,6 +17,15 @@ const heading = {
   coordinator: "Coordinator",
 };
 const roomService = document.querySelector('meta[name="room-service"]')?.content;
+// Only the bundled client sits under SE Learning Quest. The standalone
+// workshop server serves Signal Floor itself at / and has no catalogue.
+if (roomService && /\/signal-floor\/(?:index\.html)?$/.test(location.pathname)) {
+  const games = document.createElement("a");
+  games.className = "games-link";
+  games.href = "../#games";
+  games.textContent = "All games";
+  mast.after(games);
+}
 const roomCode = (new URLSearchParams(location.search).get("room") || "")
   .trim()
   .toUpperCase();

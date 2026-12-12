@@ -4,6 +4,7 @@ import coffeeLabCourseData from '../data/coffee-lab-course.json' with { type: 'j
 import { coffeeLabJourney } from '../data/coffee-lab-journey.ts';
 import { assetUrl } from '../data/assetManifest.ts';
 import { examManifests } from '../data/exams.ts';
+import { GamesLink } from './GamesLink.tsx';
 import { CoffeePractice } from './CoffeePractice.tsx';
 import { MorningRush } from './MorningRush.tsx';
 import { veeModel } from '../data/veeModel.ts';
@@ -192,11 +193,6 @@ function previousCoffeeUnit(unit: CoffeeLabUnit): CoffeeLabUnit | undefined {
   return course.units.find((candidate) => candidate.order === unit.order - 1);
 }
 
-function useRefresh(): [number, () => void] {
-  const [version, setVersion] = useState(0);
-  return [version, () => setVersion((value) => value + 1)];
-}
-
 function ResponsiveImage({ path, fallback, alt }: { path: string; fallback?: string; alt: string }) {
   return (
     <picture>
@@ -218,9 +214,21 @@ function AuthorLink({ variant = 'compact' }: { variant?: 'compact' | 'footer' })
   );
 }
 
+// Only the lab entry changes the URL. A copied rail link always opens the
+// introduction, where Resume loads the saved mission rather than a rehearsal.
+const labRoutes = {
+  '#episodes': 'episodes',
+  '#coffee': 'coffee',
+  '#harbour': 'rail-title',
+} as const;
+
+function labEntry(): View | null {
+  const name = labRoutes[window.location.hash as keyof typeof labRoutes];
+  return name ? { name } : null;
+}
+
 export function GameOverlay() {
-  const [view, setView] = useState<View>({ name: 'episodes' });
-  const [, refresh] = useRefresh();
+  const [view, setView] = useState<View>(() => labEntry() ?? { name: 'episodes' });
   const [memoryOnly, setMemoryOnly] = useState(gameManager.memoryOnly);
   const validationIssues = useMemo(() => validateContent(), []);
   const routeKey = view.name === 'mission' || view.name === 'debrief'
@@ -233,26 +241,44 @@ export function GameOverlay() {
     if (validationIssues.length > 0) {
       console.warn('SE Learning Quest content validation issues', validationIssues);
     }
-    LearnerProgressManager.migrate(course, gameManager.getState());
-    if (LearnerProgressManager.memoryOnly) setMemoryOnly(true);
+    const changeLab = () => {
+      const next = labEntry();
+      if (next) setView(next);
+    };
+    window.addEventListener('hashchange', changeLab);
+    return () => window.removeEventListener('hashchange', changeLab);
   }, [validationIssues]);
 
+  const activeEpisodeId = view.name === 'episodes' ? null
+    : view.name === 'coffee' ? 'ep1-coffee-lab'
+    : view.name === 'exam' ? examManifests.find(exam => exam.id === view.examId)?.episodeId
+    : 'ep2-rail-quest';
+
   useEffect(() => {
-    requestAnimationFrame(() => {
-      document.getElementById('ui-root')?.scrollTo({ top: 0, left: 0, behavior: 'auto' });
-      document.querySelector('.quest-scroll')?.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    const state = gameManager.getState();
+    if (activeEpisodeId) LearnerProgressManager.touchActiveEpisode(course, state, activeEpisodeId);
+    else LearnerProgressManager.migrate(course, state);
+    if (LearnerProgressManager.memoryOnly) setMemoryOnly(true);
+  }, [activeEpisodeId]);
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      const screen = document.querySelector<HTMLElement>('.quest-scroll');
+      if (!screen) return;
+      const label = view.name === 'exam' ? 'Self-check'
+        : !activeEpisodeId ? 'Learning labs'
+        : activeEpisodeId === 'ep1-coffee-lab' ? 'Coffee Lab' : 'Harbour Line';
+      document.title = label + ' · SE Learning Quest';
+      document.getElementById('ui-root')?.scrollTo(0, 0);
+      screen.scrollTo(0, 0);
     });
-  }, [routeKey]);
+    return () => cancelAnimationFrame(frame);
+  }, [routeKey, view.name, activeEpisodeId]);
 
   const navigate = (next: View) => {
-    const activeEpisodeId = next.name === 'coffee' || next.name === 'episodes'
-      ? 'ep1-coffee-lab'
-      : next.name === 'exam'
-        ? examManifests.find((exam) => exam.id === next.examId)?.episodeId ?? gameManager.getState().episodeId
-        : 'ep2-rail-quest';
-    LearnerProgressManager.touchActiveEpisode(course, gameManager.getState(), activeEpisodeId);
-    setView(next);
-    refresh();
+    const route = Object.entries(labRoutes).find(([, name]) => name === next.name)?.[0];
+    if (route && location.hash !== route) location.hash = route;
+    else setView(next);
   };
 
   return (
@@ -264,6 +290,17 @@ export function GameOverlay() {
         <div className="validation-ribbon">
           Content validation found {validationIssues.length} issue{validationIssues.length === 1 ? '' : 's'}.
         </div>
+      )}
+      {view.name !== 'episodes' && (
+        <nav className="lab-switcher" aria-label="Learning lab navigation">
+          <GamesLink />
+          {view.name === 'exam'
+            ? <button type="button" onClick={() => navigate({ name: 'episodes' })}>Lab menu</button>
+            : <a href="#episodes">Lab menu</a>}
+          {activeEpisodeId === 'ep1-coffee-lab'
+            ? <a href="#harbour">Harbour Line</a>
+            : <a href="#coffee">Coffee Lab</a>}
+        </nav>
       )}
       {view.name === 'episodes' && <EpisodeSelectScreen navigate={navigate} />}
       {view.name === 'coffee' && <CoffeeLabScreen navigate={navigate} />}
@@ -285,12 +322,11 @@ function EpisodeSelectScreen({ navigate }: { navigate: (view: View) => void }) {
   return (
     <main className="quest-scroll">
       <header className="labs-intro">
-        <h1>{catalog.platformTitle}</h1>
+        <h1>Learning labs</h1>
         <nav aria-label="Other games">
+          <GamesLink />
           <a href="#skyline">Skyline</a>
-          <a href="#breakwater">Breakwater</a>
-          <a href="#adventure">Story</a>
-          <a href="#classic">Play Asterfall RPG</a>
+          <a href="#classic">Play Asterfall RPG · Classic</a>
         </nav>
       </header>
       <section className="path-grid" aria-label="Learning episodes">
@@ -379,10 +415,6 @@ function CoffeeLabScreen({ navigate }: { navigate: (view: View) => void }) {
   return (
     <main className="quest-scroll coffee-screen">
       <header className="lab-command">
-        <div className="lab-nav-actions">
-          <span className="quest-kicker">SE Learning Quest</span>
-          <button className="quest-button secondary compact" onClick={() => navigate({ name: 'episodes' })}>Main Page</button>
-        </div>
         <div>
           <h1>{course.title}</h1>
           <details><summary>About the lab</summary><p>{course.overview}</p></details>
@@ -464,7 +496,7 @@ function CoffeeLabScreen({ navigate }: { navigate: (view: View) => void }) {
               <div className="quest-actions">
                 {previous && <button className="quest-button secondary" onClick={() => visit(previous.id)}>Previous</button>}
                 <button className="quest-button primary" disabled={!ready} onClick={save}>{complete ? changed ? 'Update Artifact' : 'Saved' : 'Save Artifact'}</button>
-                {next ? <button className="quest-button secondary" onClick={() => visit(next.id)}>Next Lesson</button> : <button className="quest-button secondary" onClick={() => navigate({ name: 'rail-title' })}>Apply In EP2</button>}
+                {next ? <button className="quest-button secondary" onClick={() => visit(next.id)}>Next Lesson</button> : <button className="quest-button secondary" onClick={() => navigate({ name: 'rail-title' })}>Try Harbour Line</button>}
               </div>
             </div>
           </section>
@@ -726,14 +758,12 @@ function RailTitleScreen({ navigate }: { navigate: (view: View) => void }) {
       <section className="rail-hero">
         <ResponsiveImage path={manifest.images?.title ?? 'assets/learning-quest/rail-title.webp'} alt="Rail control-room modernization mission" />
         <div>
-          <button className="text-command light" onClick={() => navigate({ name: 'episodes' })}>SE Learning Quest</button>
           <h1>{manifest.programTitle}</h1>
           <p>{manifest.programSummary}</p>
           <div className="quest-actions">
             <button className="quest-button primary" onClick={enter}>
               {state.activeMission ? 'Resume Mission' : state.completedChapterIds.length > 0 ? 'Open Map' : 'Start Episode'}
             </button>
-            <button className="quest-button secondary" onClick={() => navigate({ name: 'episodes' })}>Choose Episode</button>
             <button className="quest-button danger" onClick={() => setConfirmReset(true)}>Reset</button>
           </div>
         </div>
@@ -814,8 +844,7 @@ function ProjectStatusPanel({
           <h1>{status.label}</h1>
           <p>{status.summary}</p>
           <div className="quest-actions">
-            <button className="quest-button secondary" onClick={() => navigate({ name: 'episodes' })}>Main Page</button>
-            <button className="quest-button secondary" onClick={() => navigate({ name: 'rail-title' })}>Episode Intro</button>
+            <button className="quest-button secondary" onClick={() => navigate({ name: 'rail-title' })}>Harbour Line intro</button>
           </div>
         </div>
         <div className="project-progress-card">
@@ -1302,7 +1331,7 @@ function ExamScreen({ examId, navigate }: { examId: string; navigate: (view: Vie
       {submitted && <div className="exam-result"><strong>{score}%</strong><span>{score >= exam.passingScore ? 'Passed' : 'Needs review'}</span></div>}
       <div className="quest-actions">
         <button className="quest-button primary" disabled={exam.tasks.some(task => !responses[task.id])} onClick={scoreExam}>Score Exam</button>
-        <button className="quest-button secondary" onClick={() => navigate({ name: 'episodes' })}>Back to Episodes</button>
+        <button className="quest-button secondary" onClick={() => navigate({ name: 'episodes' })}>Back to labs</button>
       </div>
     </main>
   );

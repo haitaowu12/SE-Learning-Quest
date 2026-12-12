@@ -250,7 +250,7 @@ test('responsive keyboard journey, 200% reflow, dialogs, save export/import/rese
   await expect(page.getByRole('button', { name: 'Start Coffee Lab', exact: true }).first()).toBeVisible();
   await page.getByRole('button', { name: 'Start Coffee Lab', exact: true }).first().click();
   await expect(page.getByRole('heading', { name: 'Coffee Service Systems Lab' })).toBeVisible();
-  await page.getByRole('button', { name: 'Main Page', exact: true }).click();
+  await page.getByRole('link', { name: 'Lab menu', exact: true }).click();
   await page.getByRole('link', { name: 'Play Asterfall RPG' }).click();
   await expect(page.locator('[data-scene-heading]')).toHaveText(quests[0].title);
   await noOverflow(page);

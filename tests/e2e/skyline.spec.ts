@@ -4,7 +4,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { readFile } from 'node:fs/promises';
 
 const button = (p: Page, name: string) => p.getByRole('button', { name, exact: true });
-const path = '/SE-Learning-Quest/#skyline';
+const path = '/SE-Learning-Quest/#skyline/quay';
 async function layout(p: Page) {
   expect(await p.locator('.sk-main').evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
   const overlap = await p.evaluate(() => {
@@ -133,8 +133,11 @@ test('Skyline: motion, controls, layout and the return route from the labs', asy
   const a = await new AxeBuilder({ page: p }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
   expect(a.violations.map((v) => [v.id, v.nodes.map((n) => n.target)])).toEqual([]);
   await button(p, 'More games').click();
-  await p.getByRole('link', { name: /Coffee Lab/ }).click();
+  await p.getByRole('link', { name: /All games/ }).click();
+  await p.locator('a[href="#coffee"]').first().click();
+  await p.getByRole('link', { name: 'Lab menu', exact: true }).click();
   await p.locator('a[href="#skyline"]').first().click();
+  await p.locator('a[href="#skyline/quay"]').first().click();
   await expect(p.locator('.sk-strip strong')).toHaveText('4/6 aboard');
 });
 
