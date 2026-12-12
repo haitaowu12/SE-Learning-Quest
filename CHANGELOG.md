@@ -1,5 +1,9 @@
 # Changelog
 
+## The Ninth Light
+
+[Five connected acts](docs/NIGHT.md) bring the crew of Asterfall to Pier 9. The story at `#night` carries a witness assignment, recovered hardware, tested communication paths and individual boarding times into a final evidence puzzle. The two endings distinguish timely proof from a truthful late result. The keeper’s log supports replay, side-by-side review and export. A morning experiment finds the tolerance of the actual plan. All eight free-play addresses and their independent records remain available.
+
 ## Asterfall Sound and Deep Signal
 
 Continues the accepted field-games build at `eb34556`. The root now opens an eight-game catalogue. Group sessions have their own filter. Coffee Lab and Harbour Line have direct addresses, and the old lab menu and RPG bookmarks still resolve. Single-player games keep their existing storage keys.

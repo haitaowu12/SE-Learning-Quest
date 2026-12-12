@@ -2,6 +2,11 @@ import { Component, Suspense, lazy, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 
 const games = {
+  night: {
+    title: 'The Ninth Light · Asterfall Sound',
+    app: 'night',
+    screen: lazy(() => import('./night/App.tsx')),
+  },
   catalogue: {
     title: 'SE Learning Quest · Games',
     app: 'catalogue',
@@ -70,6 +75,7 @@ const games = {
   },
 };
 const routes = {
+  '#night': 'night',
   '#skyline': 'skyline',
   '#classic': 'classic',
   '#asterfall': 'classic',

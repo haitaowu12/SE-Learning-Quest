@@ -1,0 +1,423 @@
+body[data-app='night'] #ui-root {
+  width: 100%;
+  height: 100dvh;
+  pointer-events: auto;
+}
+.nt-shell {
+  --ink: #0a162c;
+  --ocean: #102540;
+  --fog: #b8cce3;
+  --line: #345270;
+  --cream: #fff5df;
+  --gold: #ffbf64;
+  --sky: #89e0ec;
+  color-scheme: dark;
+  background: var(--ink);
+  color: var(--cream);
+  font:
+    500 1rem/1.48 'Avenir Next',
+    system-ui,
+    sans-serif;
+  height: 100dvh;
+  overflow: auto;
+  outline: none;
+  scroll-padding-top: 58px;
+}
+.nt-shell * {
+  box-sizing: border-box;
+}
+.nt-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  position: sticky;
+  height: 56px;
+  top: 0;
+  z-index: 30;
+  isolation: isolate;
+  padding: 0 max(8px, 3vw);
+  background: #08142b;
+  border-bottom: 1px solid #345270;
+  justify-content: center;
+}
+.nt-head div {
+  flex: 1;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+}
+.nt-head b {
+  font:
+    600 1.23rem Georgia,
+    serif;
+  letter-spacing: -0.025em;
+}
+.nt-head span,
+.nt-kicker {
+  color: #ffd38e;
+  text-transform: uppercase;
+  font:
+    700 0.85rem/1.25 ui-monospace,
+    monospace;
+  letter-spacing: 0.1em;
+}
+.nt-shell :is(.nt-log, .nt-head, .nt-lines, .nw-watch) :is(button, a) {
+  font: inherit;
+  font-size: 0.93rem;
+  font-weight: 650;
+  min-height: 44px;
+  padding: 0.52rem 0.86rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  justify-content: center;
+  cursor: pointer;
+  border-radius: 12px;
+  color: var(--cream);
+  background: #1b3654;
+  border: 1px solid #415d7d;
+  text-decoration: none;
+  touch-action: manipulation;
+}
+.nt-shell .nt-head :is(a, button) {
+  background: transparent;
+  border: 0;
+  padding: 0.4rem 0.6rem;
+  min-width: 44px;
+  color: var(--fog);
+}
+.nt-shell .nt-head button:last-child {
+  background: #19314e;
+  color: var(--cream);
+  min-width: 55px;
+}
+.nt-shell :is(.nt-log, .nt-head, .nt-lines, .nw-watch) :is(button, a):hover:enabled,
+.nt-shell .nt-head a:hover {
+  background: #294968;
+}
+.nt-shell :is(.nt-log, .nt-lines) a {
+  padding-inline: 0.1rem;
+  border: none;
+  background: none;
+  color: var(--sky);
+}
+.nt-shell :is(.nt-log, .nt-lines, .nw-watch) button.nt-primary {
+  color: #121e33;
+  background: #ffc578;
+  border: none;
+  font-size: 1rem;
+  min-height: 49px;
+  padding: 0.75rem 1.55rem;
+  box-shadow: 0 3px #bc6b48;
+  font-weight: 760;
+}
+.nt-shell :is(.nt-log, .nt-lines, .nw-watch) button.nt-primary:hover:enabled {
+  background: #ffdc98;
+}
+.nt-shell :focus-visible {
+  outline: 3px solid #ffda76;
+  outline-offset: 2px;
+}
+.nt-warning {
+  background: #fff0c8;
+  color: #192a47;
+  font-size: 0.87rem;
+  padding: 5px;
+  text-align: center;
+}
+.nt-scene {
+  position: relative;
+  display: flex;
+  align-items: center;
+  isolation: isolate;
+  min-height: calc(100dvh - 56px);
+  background: #08162f;
+  overflow: hidden;
+}
+.nt-view {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.nt-view .nt-tide {
+  width: 100%;
+  left: auto;
+  right: 0;
+}
+.nt-scene:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    linear-gradient(90deg, #08152b 2%, #0a1832ea 21%, #0a1933cd 38%, transparent 70%),
+    linear-gradient(0deg, #09162bb8, transparent 29%);
+  pointer-events: none;
+}
+.nt-face {
+  width: min(41vw, 60vh, 600px);
+  position: absolute;
+  bottom: -1%;
+  right: 10%;
+  filter: drop-shadow(-18px 18px 38px #08132b42);
+}
+.nt-lines {
+  position: relative;
+  width: 55%;
+  padding: 3.25rem 1rem 3.2rem max(6vw, (100vw - 1510px)/2);
+  text-shadow: 0 3px 22px #04142c;
+}
+.nt-lines h1 {
+  color: var(--cream);
+  margin: 0.85rem 0 1.25rem;
+  font:
+    600 clamp(3.2rem, 5vw, 6rem)/0.99 Georgia,
+    serif;
+  letter-spacing: -0.056em;
+  text-wrap: balance;
+}
+.nt-lines p {
+  font:
+    500 clamp(1rem, 1.3vw, 1.23rem)/1.5 'Avenir Next',
+    system-ui,
+    sans-serif;
+  max-width: 44ch;
+  margin: 0 0 1.8rem;
+  color: #e1eaf9;
+  text-wrap: pretty;
+}
+.nt-speaking {
+  color: var(--fog);
+  font-size: 0.95rem;
+  max-width: 36rem;
+}
+.nt-speaking strong {
+  color: var(--gold);
+}
+.nt-speaking blockquote {
+  color: var(--cream);
+  font:
+    400 clamp(1.33rem, 1.78vw, 1.84rem)/1.33 Georgia,
+    serif;
+  letter-spacing: -0.018em;
+  min-height: 5.32em;
+  margin: 0.4rem 0 0.7rem;
+  max-width: 39ch;
+  text-wrap: pretty;
+}
+.nt-options,
+.nt-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  align-items: center;
+}
+.nt-options {
+  margin: 1rem 0 1.65rem;
+}
+.nt-shell .nt-options button {
+  padding: 0 0.8rem 0 0.4rem;
+  overflow: hidden;
+  border-radius: 50px;
+  min-height: 42px;
+  font-size: 0.915rem;
+  background: #0b1a32db;
+}
+.nt-options svg {
+  width: 37px;
+  height: 42px;
+}
+.nt-shell .nt-options button[aria-pressed='true'] {
+  border-color: var(--gold);
+  color: #ffdc98;
+  background: #38293a;
+}
+.nt-primary span {
+  font-size: 1.45rem;
+  line-height: 1;
+  margin-left: 0.7rem;
+}
+.nt-log {
+  width: min(625px, 95vw);
+  max-height: 88dvh;
+  padding: 0;
+  background: #0d213c;
+  color: var(--cream);
+  border: 1px solid #537699;
+  border-radius: 20px;
+  overscroll-behavior: contain;
+}
+.nt-log::backdrop {
+  background: #051027ca;
+}
+.nt-log header,
+.nt-log section {
+  padding: 1.25rem 1.55rem;
+  border-bottom: 1px solid var(--line);
+}
+.nt-log header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  background: #0c1c34;
+  padding-block: 0.76rem;
+}
+.nt-log :is(h2, h3) {
+  font:
+    700 1.65rem Georgia,
+    serif;
+  margin: 0;
+  letter-spacing: -0.025em;
+}
+.nt-log h3 {
+  font-size: 1.33rem;
+  margin-bottom: 0.65rem;
+}
+.nt-log p {
+  margin: 0.3rem 0 0.8rem;
+  color: #d0def0;
+}
+.nt-log strong {
+  color: var(--gold);
+}
+.nt-log aside {
+  padding: 0.5rem 0.8rem;
+  border-left: 3px solid var(--sky);
+  margin: 1rem 0;
+  background: #152e4b;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nt-face {
+    animation: nt-appear 0.4s ease-out;
+  }
+  .nt-lines {
+    animation: nt-appear 0.55s ease-out;
+  }
+  @keyframes nt-appear {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+}
+@media (max-width: 1000px) and (min-width: 761px) {
+  .nt-lines {
+    width: 57%;
+    padding-left: 4vw;
+  }
+  .nt-face {
+    right: 1%;
+    width: 44%;
+  }
+  .nt-view .nt-tide {
+    width: 140%;
+    right: -5%;
+  }
+  .nt-lines h1 {
+    font-size: 2.95rem;
+  }
+}
+@media (max-width: 760px) {
+  .nt-head {
+    gap: 2px;
+    padding: 0 6px;
+  }
+  .nt-head b {
+    font-size: 1.03rem;
+  }
+  .nt-head div {
+    display: grid;
+    gap: 1px;
+  }
+  .nt-head span {
+    font-size: 0.71rem;
+  }
+  .nt-shell .nt-head :is(button, a) {
+    font-size: 0.9rem;
+    padding: 0.45rem;
+  }
+  .nt-scene {
+    display: block;
+    padding-top: clamp(186px, 55vw, 335px);
+  }
+  .nt-view {
+    bottom: auto;
+    overflow: hidden;
+    height: clamp(228px, 67vw, 400px);
+  }
+  .nt-view .nt-tide {
+    width: 155%;
+    right: -8%;
+  }
+  .nt-face {
+    width: auto;
+    height: 87%;
+    right: 6%;
+    bottom: -1%;
+  }
+  .nt-scene:before {
+    height: clamp(229px, 67.1vw, 401px);
+    background: linear-gradient(0deg, #08162f 1%, #08162fc9 10%, transparent 34%);
+  }
+  .nt-lines {
+    padding: 0 5.5vw 2rem;
+    width: 100%;
+  }
+  .nt-kicker {
+    font-size: 0.76rem;
+  }
+  .nt-lines h1 {
+    font-size: clamp(2.17rem, 8.4vw, 3.4rem);
+    margin: 0.48rem 0 0.82rem;
+  }
+  .nt-lines p {
+    font-size: 1rem;
+    max-width: 54ch;
+    margin-bottom: 1rem;
+  }
+  .nt-speaking blockquote {
+    font-size: 1.25rem;
+    min-height: 0;
+  }
+  .nt-options {
+    gap: 0.45rem;
+    flex-wrap: nowrap;
+    margin-bottom: 1.3rem;
+  }
+  .nt-shell .nt-options button {
+    padding: 0 0.62rem 0 0.22rem;
+    font-size: 0.85rem;
+    gap: 4px;
+  }
+  .nt-options svg {
+    width: 34px;
+  }
+  .nt-shell .nt-lines button.nt-primary {
+    width: 100%;
+  }
+  .nt-log section {
+    padding: 1rem;
+  }
+}
+@media (max-width: 370px) {
+  .nt-head b {
+    font-size: 0.91rem;
+  }
+  .nt-shell .nt-head :is(button, a) {
+    padding: 0.4rem;
+  }
+  .nt-shell .nt-head button:last-child {
+    min-width: 42px;
+  }
+  .nt-options svg {
+    width: 26px;
+  }
+  .nt-shell .nt-options button {
+    font-size: 0.79rem;
+    padding-right: 0.42rem;
+  }
+}

@@ -1,6 +1,8 @@
 # SE Learning Quest
 
-The game catalogue opens at the site root or `#games`. Choose a solo exercise or a group session. Each poster opens the game directly. Skyline and Deep Signal show completed missions on the catalogue.
+**Start with [The Ninth Light](docs/NIGHT.md) at `#night`.** Eight names appeared on the ferry log. Four people were still on the pier. As Iona Vale, reconstruct the rehearsal, pilot a recovery submarine, restore radio coverage, dispatch the last trains and decide when Kit can light the island lamp. Replay a decision and compare two crossings in the keeper’s log.
+
+The root or `#games` offers the story and eight free-play destinations. Choose a solo exercise or a group session. Skyline and Deep Signal show completed missions on the catalogue.
 
 [**Skyline**](docs/SKYLINE.md) gives you 16 missions around one bay. Design a crossing, draw a transport network, dispatch trains and accept an end-to-end service. [**Deep Signal**](docs/DEEP-SIGNAL.md) puts you in charge of an underwater vehicle. Six contracts take you from a missing signal to an executable model and a negotiated design change.
 
@@ -36,7 +38,7 @@ At the end of each watch, a timed log shows how far the warning travelled and wh
 
 A browser RPG about rebuilding a world by understanding its connections. Play as **Iona Vale**, a keeper in training whose mentor disappears after the storm-warning relays fall silent. Cross six floating-island regions, assemble a travelling crew, expose an exclusion hidden inside a successful-looking network, and decide what the next generation will inherit.
 
-Part of **SE Learning Quest**. The existing Coffee Lab and Harbour Line episodes remain under **Other episodes**.
+Part of **SE Learning Quest**. Coffee Lab and Harbour Line open from **Free play**.
 
 The [illustrated RPG](docs/ILLUSTRATED_CAMPAIGN.md) is a complete **seven-chapter, 25-scene** journey starting at **`#adventure`**. Investigate objects with Iona and Pip, arrange a hearing, compare archive records, connect interface tiles, order a build, run warning exercises, hand over Sera’s watch, repair the service, include a new shelter, and leave the next keeper a support and retirement plan. Choices affect the exercised route, recurring resources and final charter.
 

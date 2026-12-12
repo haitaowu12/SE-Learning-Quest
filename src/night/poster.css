@@ -1,0 +1,201 @@
+.nt-cover {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 24px;
+  background: #0b1933;
+  display: flex;
+  align-items: center;
+  min-height: clamp(445px, 41vw, 612px);
+  margin-bottom: 2.25rem;
+}
+.nt-cover-art {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: min(100%, 1220px);
+  z-index: -2;
+}
+.nt-cover:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, #091630 1%, #0a1933ee 16%, #091733be 31%, #0a19336a 45%, transparent 63%),
+    linear-gradient(0deg, #08162b88, transparent 28%);
+  z-index: -1;
+}
+.nt-caption {
+  padding: 3rem clamp(2rem, 5vw, 6rem);
+  color: #fff7e3;
+  width: 57%;
+  position: relative;
+}
+.nt-caption .nt-capline {
+  font:
+    700 0.82rem ui-monospace,
+    monospace;
+  letter-spacing: 0.12em;
+  color: #ffd397;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.nt-capline i {
+  display: inline-block;
+  background: #ffbf64;
+  width: 1rem;
+  height: 1rem;
+  clip-path: polygon(50% 0, 62% 39%, 100% 50%, 62% 61%, 50% 100%, 38% 61%, 0 50%, 38% 39%);
+}
+.nt-cover .nt-caption h2 {
+  font:
+    700 clamp(3.6rem, 7.3vw, 6.7rem)/0.93 Georgia,
+    serif;
+  letter-spacing: -0.065em;
+  color: #fff5df;
+  margin: 1.25rem 0 1.5rem;
+  text-shadow: 0 4px 40px #09152c;
+}
+.nt-caption h2 em {
+  display: block;
+  color: #ffcb7d;
+  font-weight: 400;
+}
+.nt-caption p {
+  font:
+    500 clamp(1.05rem, 1.42vw, 1.3rem)/1.48 'Avenir Next',
+    system-ui,
+    sans-serif;
+  max-width: 33ch;
+  color: #fff9ed;
+  text-wrap: pretty;
+  text-shadow: 0 1px 6px #09162b;
+}
+.nt-caption-row {
+  display: flex;
+  align-items: center;
+  gap: 1.15rem;
+  margin-top: 1.75rem;
+  flex-wrap: wrap;
+}
+.nt-caption-row a {
+  display: inline-flex;
+  padding: 1rem 1.75rem;
+  min-height: 52px;
+  align-items: center;
+  justify-content: center;
+  color: #0a1933;
+  text-decoration: none;
+  background: #ffc775;
+  font-size: 1.06rem;
+  font-weight: 780;
+  border-radius: 13px;
+  box-shadow: 0 3px #ae623e;
+}
+.nt-caption-row a:hover {
+  background: #ffdc92;
+}
+.nt-caption-row span {
+  color: #e5eefa;
+  font-size: 0.88rem;
+  font-weight: 540;
+  text-shadow: 0 1px 6px #09162b;
+}
+.qe-root .qe-lib-title {
+  color: #13273e;
+  font:
+    700 clamp(1.7rem, 2.5vw, 2.25rem)/1.3 Georgia,
+    serif;
+  letter-spacing: -0.04em;
+  margin: 0 0 1rem;
+}
+@media (max-width: 1000px) {
+  .nt-cover .nt-cover-art {
+    width: 100%;
+    right: -2%;
+  }
+  .nt-caption {
+    width: 63%;
+  }
+  .nt-caption-row {
+    gap: 0.9rem;
+  }
+  .nt-cover:before {
+    background: linear-gradient(90deg, #081932 2%, #0a1933ed 26%, #0a193355 62%, #0a193311);
+  }
+}
+@media (max-width: 730px) {
+  .nt-cover {
+    display: block;
+    padding-top: clamp(195px, 60vw, 315px);
+    min-height: 0;
+    margin-bottom: 1.6rem;
+  }
+  .nt-cover .nt-cover-art {
+    width: 163%;
+    right: -7%;
+    top: 0;
+    height: clamp(245px, 72vw, 397px);
+  }
+  .nt-cover:before {
+    background: linear-gradient(0deg, #0b1933 0%, #0b1933 49%, #0b193326 66%, transparent 75%);
+  }
+  .nt-caption {
+    padding: 0 1.3rem 1.6rem;
+    width: 100%;
+  }
+  .nt-cover .nt-caption h2 {
+    font-size: clamp(2.35rem, 9.4vw, 4rem);
+    margin: 0.6rem 0 0.85rem;
+  }
+  .nt-caption h2 em {
+    display: inline;
+    font-weight: 700;
+  }
+  .nt-caption .nt-capline {
+    font-size: 0.7rem;
+    letter-spacing: 0.085em;
+  }
+  .nt-caption p {
+    font-size: 1rem;
+    max-width: 42ch;
+  }
+  .nt-caption-row {
+    margin-top: 1.2rem;
+    gap: 0.9rem;
+    align-items: center;
+    justify-content: start;
+  }
+  .nt-caption-row span {
+    font-size: 0.81rem;
+  }
+  .nt-caption-row a {
+    border-radius: 11px;
+    padding: 0.7rem 1.2rem;
+    min-height: 46px;
+    font-size: 1rem;
+  }
+}
+@media (max-width: 510px) {
+  .nt-caption-row {
+    justify-content: center;
+  }
+  .nt-caption-row a {
+    width: 100%;
+  }
+  .nt-cover:before {
+    background: linear-gradient(0deg, #0b1933 0%, #0b1933 52%, #0b193333 66%, transparent 74%);
+  }
+}
+@media (max-width: 350px) {
+  .nt-caption {
+    padding-inline: 1rem;
+  }
+  .nt-cover .nt-cover-art {
+    width: 178%;
+    right: -9%;
+  }
+  .nt-cover .nt-caption h2 {
+    font-size: 2.19rem;
+  }
+}

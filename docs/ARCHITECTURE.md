@@ -6,7 +6,8 @@ Vite emits an HTML entry point and relative JavaScript/CSS assets into `dist/`. 
 
 | Route | Source and behavior |
 | --- | --- |
-| Root, `#games`, `#catalogue` | Eight games with solo and group filters |
+| Root, `#games`, `#catalogue` | Story and eight free-play destinations with solo and group filters |
+| `#night` | [The Ninth Light](NIGHT.md), a five-act campaign with two saved crossings |
 | `#skyline` | [Campaign hub](SKYLINE.md) with progress aggregated from four local records |
 | `#skyline/quay` | [Transfer timing](SKYLINE.md) with the original Quay save key |
 | `#skyline/network` | [Route construction and timetables](SKYLINE-NETWORK.md) |
@@ -56,3 +57,12 @@ Text scaling uses relative units and collapses layouts as text grows. System and
 A later campaign can reuse the typed quest, decision, puzzle and derived-state patterns. It needs a separate campaign identifier/storage namespace, its own ordered content/catalog, a defined progression policy, and evidence of save compatibility. Add the game to the route table and link it from the relevant menus. Split substantial new UI features into components instead of growing the existing screen module indefinitely.
 
 Content integrity, pure transition tests, save replay tests and browser playthroughs cover different failure modes. Keep all four. A passing identifier map does not demonstrate correct or sufficient teaching; curriculum changes also require a review of actual scenario evidence, conclusions and trade-offs.
+
+
+## The Ninth Light
+
+`src/night/contract.ts` defines the four handoffs. `book.ts` stores decisions and derives the next inputs by replaying each earned result. The investigation and final press share an actual Skyline Through Ticket rehearsal. The dive uses Deep Signal’s component and connection model. The radio chart simulates discrete relay slots. The dispatcher composes the Skyline network, control and pier models. The acceptance rule consumes the resulting eight times. The optional lift experiment perturbs the final walk and computes the last tolerable second under each earned recovery method.
+
+The local key is `asterfall.ninth.v1:` plus the deployment pathname without its final slash. A replay keeps the original crossing and rebuilds the chosen stage. Invalid records and conflicting tab writes are preserved. When persistence fails, the active copy remains in memory until reload. No standalone save is required or modified. Markdown export contains a discussion trace, without import capability or external calls.
+
+Model tests live in `tests/night*.test.ts`. The browser journeys in `night.spec.ts` and `night-replay.spec.ts` exercise the full playthrough, a comparison crossing, storage reloads, inaccessible fallbacks and a return from the alternate ending.

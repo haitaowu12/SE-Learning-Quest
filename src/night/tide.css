@@ -1,0 +1,72 @@
+.nt-tide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nt-shimmer {
+    animation: nt-glints 4s ease-in-out alternate infinite;
+  }
+  .nt-haze {
+    animation: nt-haze 27s ease-in-out alternate infinite;
+  }
+  .nt-rail {
+    animation: nt-rail 24s linear infinite;
+  }
+  .nt-bob {
+    animation: nt-bob 4s ease-in-out alternate infinite;
+    transform-origin: 887px 551px;
+  }
+  .nt-sway {
+    animation: nt-sway 4.3s ease-in-out alternate infinite;
+  }
+  .nt-ray {
+    transform-origin: 0 -20px;
+    animation: nt-ray 8s ease-in-out alternate infinite;
+  }
+  @keyframes nt-haze {
+    to {
+      transform: translateX(68px);
+    }
+  }
+  @keyframes nt-bob {
+    to {
+      transform: translate(-9px, 6px) rotate(-2deg);
+    }
+  }
+  @keyframes nt-sway {
+    from {
+      transform: rotate(8deg);
+    }
+    to {
+      transform: rotate(-10deg);
+    }
+  }
+  @keyframes nt-rail {
+    from {
+      transform: translateX(-500px);
+    }
+    to {
+      transform: translateX(285px);
+    }
+  }
+  @keyframes nt-glints {
+    to {
+      opacity: 0.55;
+      transform: translateX(18px);
+    }
+  }
+  @keyframes nt-ray {
+    from {
+      opacity: 0.12;
+      transform: rotate(-17deg);
+    }
+    to {
+      opacity: 1;
+      transform: rotate(8deg);
+    }
+  }
+}

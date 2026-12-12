@@ -1,3 +1,4 @@
+import { Poster } from '../night/Poster.tsx';
 import { useState } from 'react';
 import { Cover } from './Cover.tsx';
 import { load } from '../mbse/record.ts';
@@ -79,6 +80,8 @@ export default function Catalogue() {
           ))}
         </div>
       </header>
+      {filter !== 'Group' && <Poster />}
+      <h2 className="qe-lib-title">{filter === 'Group' ? 'Group play' : 'Free play'}</h2>
       <section className="qe-shelf" aria-label="Games">
         {library.map(([kind, link, title, topic, desc], index) => {
           if (filter !== 'All games' && (filter === 'Group') !== (kind === 'signal')) return null;

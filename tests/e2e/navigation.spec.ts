@@ -5,6 +5,7 @@ test('each game can return to the catalogue on a phone, including gated chapters
   await page.setViewportSize({ width: 320, height: 700 });
   const paths = [
     'classic',
+    'night',
     'adventure',
     'adventure/council',
     'adventure/archive',

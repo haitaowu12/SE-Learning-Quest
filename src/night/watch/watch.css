@@ -1,0 +1,438 @@
+.nw-watch {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: clamp(16px, 2.5vw, 34px);
+  color: var(--cream);
+}
+.nw-watch header {
+  margin-bottom: 1.2rem;
+  max-width: 870px;
+}
+.nw-watch h1,
+.nw-watch h2 {
+  margin: 0.45rem 0;
+  font:
+    600 clamp(2.1rem, 3.7vw, 3.5rem)/1.03 Georgia,
+    serif;
+  letter-spacing: -0.045em;
+}
+.nw-watch h2 {
+  font-size: 1.55rem;
+  letter-spacing: -0.02em;
+}
+.nw-watch p {
+  color: #d0deee;
+  margin: 0.5rem 0 1rem;
+  font-size: 1rem;
+}
+.nw-watch :is(section, details) {
+  padding: clamp(15px, 1.9vw, 26px);
+  border: 1px solid #345171;
+  background: linear-gradient(136deg, #142d4d, #10243e);
+  border-radius: 20px;
+  min-width: 0;
+}
+.nw-watch .nw-press {
+  background: linear-gradient(135deg, #372e45, #12243f);
+  border-color: #87605a;
+}
+.nw-watch :disabled {
+  cursor: default;
+}
+.nw-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.nw-machine {
+  border: 2px solid #97694f;
+  border-radius: 18px;
+  padding: 0.68rem;
+  background: linear-gradient(105deg, #614038, #341d29);
+  display: grid;
+  gap: 7px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  box-shadow: inset 1px 2px 8px #1b122a;
+}
+.nt-shell .nw-machine button {
+  color: #3a2830;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(#f6d49b, #d78c54);
+  padding: 0.6rem 0.2rem 0.55rem;
+  text-align: center;
+  border: 2px solid #ffde9b;
+  box-shadow: 0 4px 0 #965532;
+  cursor: grab;
+  font-size: 0.91rem;
+  line-height: 1.15;
+}
+.nt-shell .nw-machine button:hover:enabled {
+  background: #ffdda3;
+}
+.nt-shell .nw-machine button b {
+  box-shadow: 0 1px 3px #4b2a32 inset;
+  background: #783e32;
+  color: #fff3d0;
+  border-radius: 100%;
+  display: grid;
+  place-items: center;
+  font:
+    700 1rem Georgia,
+    serif;
+  width: 26px;
+  height: 26px;
+}
+.nw-machine span {
+  flex: 1;
+  display: grid;
+  place-items: center;
+}
+.nw-machine small {
+  font-size: 0.75rem;
+  letter-spacing: -0.02em;
+}
+.nw-parts,
+.nw-steps,
+.nw-tapes,
+.nw-tools,
+.nw-adjust {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.nw-parts,
+.nw-steps,
+.nw-adjust,
+.nw-tools {
+  margin-top: 1rem;
+}
+.nt-shell .nw-watch button[aria-pressed='true'] {
+  background: #3b4157;
+  border-color: #ffcb80;
+  color: #ffda92;
+  box-shadow: 0 0 0 1px var(--gold) inset;
+}
+.nt-shell .nw-parts button,
+.nt-shell .nw-tapes button {
+  flex: 1;
+  padding-inline: 0.45rem;
+  font-size: 0.86rem;
+  min-height: 46px;
+}
+.nw-watch .nw-help,
+.nw-tools {
+  font-size: 0.94rem;
+  min-height: 3.1em;
+}
+.nw-rack {
+  border-radius: 13px;
+  background: radial-gradient(ellipse at 55% 120%, #664063, #091b37 75%);
+  padding: 0.8rem 0.5rem;
+  text-align: center;
+  color: #ffda92;
+  border-top: 2px solid #df9f68;
+}
+.nw-rack svg {
+  display: block;
+  width: 100%;
+  margin-bottom: 0.55rem;
+}
+.nw-tools {
+  gap: 1rem;
+}
+.nw-tools div {
+  flex: 1;
+  min-width: 160px;
+  color: #ffda96;
+}
+.nw-roll {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(78px, 1fr));
+  gap: 0.45rem;
+  margin-top: 1rem;
+}
+.nw-slip {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: #ffedc7;
+  border-radius: 6px;
+  color: #192d43;
+  padding: 0.4rem 0;
+  font-family: ui-monospace, monospace;
+  font-size: 0.86rem;
+  border-block: 2px dashed #97684c;
+}
+.nw-slip span {
+  font-weight: 750;
+  font-size: 1rem;
+}
+.nw-slip[data-kept='false'] {
+  background: #a3b5ca;
+  border-color: #53637e;
+}
+.nw-slip[data-kept='false']:before {
+  position: absolute;
+  content: '';
+  left: 7%;
+  right: 7%;
+  height: 2px;
+  background: #ab4e48;
+  top: 50%;
+  transform: rotate(-43deg);
+}
+.nw-contacts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem;
+  margin: 1rem 0;
+}
+.nt-shell .nw-contacts button {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  text-align: left;
+  padding: 1rem;
+  font-size: 1rem;
+  line-height: 1.31;
+}
+.nw-contacts button span {
+  font-size: 0.83rem;
+  font-weight: 500;
+  color: #d1e0f1;
+}
+.nw-contacts button:disabled {
+  background: #142338;
+  border-style: dashed;
+  color: #abbdd6;
+}
+.nw-track {
+  position: relative;
+  min-height: 90px;
+  display: flex;
+  align-items: center;
+  margin: 1rem 15px;
+  border-radius: 12px;
+}
+.nw-track span {
+  position: absolute;
+  transform: translateX(-50%);
+  color: #fff2d7;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.25rem 0.45rem;
+  border-radius: 5px;
+  background: #091b34;
+}
+.nw-track input {
+  accent-color: var(--gold);
+  cursor: pointer;
+  width: calc(100% + 16px);
+  margin: 0 -8px;
+  height: 44px;
+}
+.nw-adjust {
+  justify-content: space-between;
+}
+.nw-adjust strong {
+  font:
+    750 1.32rem ui-monospace,
+    monospace;
+  color: var(--gold);
+}
+.nw-final {
+  margin-top: 1rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--line);
+}
+.nw-watch summary {
+  cursor: pointer;
+  min-height: 36px;
+  font-size: 1rem;
+  color: var(--sky);
+}
+@media (max-width: 875px) {
+  .nw-pair {
+    grid-template-columns: 1fr;
+  }
+  .nw-watch {
+    max-width: 680px;
+  }
+  .nt-shell .nw-parts button,
+  .nt-shell .nw-tapes button {
+    font-size: 0.82rem;
+    padding-inline: 0.25rem;
+  }
+  .nw-tools {
+    gap: 0.55rem;
+  }
+  .nw-tools div {
+    min-width: 120px;
+  }
+}
+@media (max-width: 460px) {
+  .nw-watch {
+    padding: 16px 11px 32px;
+  }
+  .nw-watch header {
+    margin: 0.4rem 0.35rem 1rem;
+  }
+  .nt-shell .nw-machine button {
+    font-size: 0.84rem;
+  }
+  .nw-machine small {
+    font-size: 0.7rem;
+  }
+  .nw-machine {
+    gap: 5px;
+    padding: 0.5rem;
+  }
+  .nw-watch :is(section, details) {
+    padding: 13px 11px;
+  }
+  .nw-steps {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .nt-shell .nw-steps button {
+    font-size: 0.79rem;
+    padding-inline: 0.3rem;
+  }
+  .nt-shell .nw-contacts button {
+    font-size: 0.89rem;
+    padding: 0.7rem;
+  }
+  .nt-shell .nw-watch button.nt-primary {
+    padding-inline: 1rem;
+  }
+  .nw-watch p {
+    font-size: 0.935rem;
+  }
+  .nw-rack {
+    padding-inline: 0;
+  }
+  .nw-roll {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+  }
+  .nw-slip small {
+    font-size: 0.64rem;
+  }
+  .nw-slip span {
+    font-size: 0.87rem;
+  }
+}
+@media (max-width: 355px) {
+  .nt-shell .nw-machine button,
+  .nt-shell .nw-parts button,
+  .nt-shell .nw-tapes button {
+    font-size: 0.76rem;
+  }
+  .nw-slip small {
+    font-size: 0.58rem;
+  }
+  .nw-watch .nw-machine small {
+    font-size: 0.6rem;
+  }
+}
+
+.nw-drill label {
+  display: block;
+  margin: 2rem 0 0;
+  font-size: 1.05rem;
+}
+.nw-drill label strong {
+  float: right;
+  font:
+    700 1.4rem ui-monospace,
+    monospace;
+  color: var(--gold);
+}
+.nw-drill input {
+  accent-color: var(--gold);
+  cursor: pointer;
+  width: 100%;
+  height: 42px;
+  display: block;
+}
+.nw-drill table {
+  width: 100%;
+  font:
+    600 clamp(0.79rem, 2vw, 1rem)/1.3 ui-monospace,
+    monospace;
+  text-align: left;
+  border-collapse: collapse;
+}
+.nw-drill tr {
+  border-bottom: 1px solid var(--line);
+}
+.nw-drill :is(td, th) {
+  padding: 0.44rem 0.16rem;
+}
+.nw-drill th {
+  text-align: left;
+}
+.nw-drill td {
+  color: var(--sky);
+}
+.nw-drill td[data-late='true'] {
+  color: #ffad86;
+}
+.nw-drill tr:nth-child(5) {
+  border-top: 2px solid #7a94aa;
+}
+.nw-drill [aria-live] {
+  margin-top: 1.5rem;
+  color: #ffd794;
+}
+.nw-drill .nw-adjust {
+  gap: 4px;
+}
+.nt-shell .nw-drill .nw-adjust button {
+  padding-inline: 0.67rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nw-machine button:active {
+    transform: translateY(3px);
+  }
+  .nw-slip {
+    animation: nw-feed 0.32s ease-out;
+  }
+  @keyframes nw-feed {
+    from {
+      opacity: 0.35;
+      transform: translateY(-6px);
+    }
+  }
+  .nw-rack circle {
+    animation: nw-pulse 2.3s infinite alternate;
+  }
+  @keyframes nw-pulse {
+    to {
+      opacity: 0.4;
+    }
+  }
+}
+.nw-reset {
+  display: flex;
+  gap: 1rem;
+  align-items: start;
+}
+.nw-reset details {
+  border: none;
+  background: transparent;
+  padding: 0;
+  flex: 1;
+}
+.nw-reset details summary {
+  padding: 0.56rem 0.45rem;
+  min-height: 44px;
+}
+.nw-slip .nw-record {
+  font-size: 0.72rem;
+  margin-top: 0.2rem;
+}
